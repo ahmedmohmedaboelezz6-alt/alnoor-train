@@ -45,7 +45,8 @@ canvas{display:block;width:100%;height:100%}
   display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
   box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,filter .08s}
 .btn small{font-size:9.5px;font-weight:700;opacity:.66}
-#brake{width:104px;height:104px;font-size:19px;background:radial-gradient(circle at 34% 26%,#ffe7a8,#f0b23f 62%,#c9801c)}
+#brake{width:88px;height:88px;font-size:17px;background:radial-gradient(circle at 34% 26%,#ffe7a8,#f0b23f 62%,#c9801c)}
+#throttle{width:104px;height:104px;font-size:19px;background:radial-gradient(circle at 34% 26%,#d8f5c8,#79c95a 62%,#3f8f2c);color:#0f2408}
 #horn{width:70px;height:70px;font-size:13px;background:radial-gradient(circle at 34% 26%,#e9f3ff,#a9c6e6 62%,#6f90b4);color:#0d1c2c}
 .btn.down{transform:scale(.95);filter:brightness(.92)}
 #mute{position:absolute;left:12px;bottom:calc(122px + env(safe-area-inset-bottom));pointer-events:auto;
@@ -68,6 +69,15 @@ h1{font-size:clamp(28px,9vw,46px);font-weight:900;letter-spacing:.5px;
 #start{pointer-events:auto;margin-top:24px;padding:16px 46px;border:none;border-radius:999px;font-family:inherit;
   font-size:19px;font-weight:900;color:#20140a;background:radial-gradient(circle at 34% 20%,#ffe9b0,#f4b73f 60%,#cc8318);
   box-shadow:0 12px 30px rgba(240,170,60,.34),inset 0 1px 0 rgba(255,255,255,.6)}
+.pick{display:flex;gap:8px;margin-top:18px}
+.tcard{pointer-events:auto;flex:1;min-width:0;border-radius:14px;padding:9px 6px;font-family:inherit;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,222,170,.22);color:#ffeccb;display:flex;
+  flex-direction:column;align-items:center;gap:2px;transition:transform .1s,background .15s,border-color .15s}
+.tcard b{font-size:15px;font-weight:900}
+.tcard span{font-size:11px;color:#ffd479;font-weight:800}
+.tcard i{font-size:9px;opacity:.62;font-style:normal}
+.tcard.sel{background:rgba(255,196,92,.18);border-color:#ffc75b;transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(240,170,60,.25)}
 .foot{margin-top:14px;font-size:11px;color:rgba(207,224,238,.55)}
 #endTitle{font-size:clamp(24px,7.5vw,38px);font-weight:900;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7)}
 #endScore{font-size:15px;color:#ffd479;margin-top:10px;font-weight:800}
@@ -91,6 +101,7 @@ h1{font-size:clamp(28px,9vw,46px);font-weight:900;letter-spacing:.5px;
   <button id="mute" title="الصوت">🔊</button>
   <div id="ctl">
     <button class="btn" id="brake">فرامل<small>اضغط باستمرار</small></button>
+    <button class="btn" id="throttle">تسريع<small>اضغط باستمرار</small></button>
     <button class="btn" id="horn">كلاكسون<small>H</small></button>
   </div>
 
@@ -99,12 +110,17 @@ h1{font-size:clamp(28px,9vw,46px);font-weight:900;letter-spacing:.5px;
     <div class="sub">القاهرة ← طنطا ← المحلة ← إسكندرية</div>
     <div class="route"><b>القاهرة</b><i>◀</i><b>طنطا</b><i>◀</i><b>المحلة</b><i>◀</i><b>إسكندرية</b></div>
     <div class="how">
-      <em>اضغط الفرامل</em> تنزل سرعتك، وسيبها القطار يسرّع لوحده.<br>
+      <em>تسريع</em> و<em>فرامل</em> — السرعة في إيدك.<br>
       في حاجة على السكة؟ <em>هدّي</em> أو <em>دُس كلاكسون</em>.<br>
       قف في المحطة عشان الركاب يطلعوا وياخدوا نقاط.
     </div>
+    <div class="pick" id="pick">
+      <button class="tcard sel" data-i="0"><b>محلي</b><span>٧٠ كم/س</span><i>قديم وهادي</i></button>
+      <button class="tcard" data-i="1"><b>سريع</b><span>١٠٠ كم/س</span><i>درجة أولى</i></button>
+      <button class="tcard" data-i="2"><b>تالجو</b><span>١٣٠ كم/س</span><i>الأسرع على الخط</i></button>
+    </div>
     <button id="start">ابدأ الرحلة</button>
-    <div class="foot">٢١٩ كم — ثلاث محطات — وقلبين زيادة</div>
+    <div class="foot">٢١٩ كم — ثلاث محطات — وقلبين زيادة<br><span style="opacity:.7;font-size:10px">صوت الكلاكسون: تسجيل قطار ديزل حقيقي من ويكيميديا كومنز — CC BY-SA 4.0</span></div>
   </div>
 
   <div class="screen hide" id="endScreen">
@@ -164,7 +180,21 @@ function noiseBurst(dur,vol,freq){
   var g=AC.createGain(); g.gain.value=vol||0.3;
   src.connect(f); f.connect(g); g.connect(AC.destination); src.start();
 }
-function sndHorn(){ if(!AC||muted)return; tone(196,0.85,'sawtooth',0.10); tone(247,0.85,'sawtooth',0.085); tone(294,0.7,'triangle',0.05); }
+var hornEl=null, hornReady=false;
+function hornInit(){
+  try{
+    hornEl=new Audio('horn.mp3');
+    hornEl.preload='auto'; hornEl.volume=0.9;
+    hornEl.addEventListener('canplaythrough',function(){hornReady=true;});
+  }catch(e){ hornEl=null; }
+}
+function sndHorn(){
+  if(muted) return;
+  if(hornEl){
+    try{ hornEl.currentTime=0; var pr=hornEl.play(); if(pr&&pr.catch) pr.catch(function(){}); return; }catch(e){}
+  }
+  if(!AC) return; tone(196,0.85,'sawtooth',0.10); tone(247,0.85,'sawtooth',0.085); tone(294,0.7,'triangle',0.05);
+}
 function sndDing(){ if(!AC||muted)return; tone(1046,0.18,'sine',0.10); setTimeout(function(){tone(1568,0.22,'sine',0.08);},110); }
 function sndCrash(){ if(!AC||muted)return; noiseBurst(0.45,0.42,520); tone(70,0.4,'sine',0.22,40); }
 function sndBoard(){ if(!AC||muted)return; tone(660,0.12,'triangle',0.08); setTimeout(function(){tone(880,0.16,'triangle',0.07);},90); }
@@ -173,7 +203,7 @@ function sndBoard(){ if(!AC||muted)return; tone(660,0.12,'triangle',0.08); setTi
 var TOTAL=219;
 var STATIONS=[{km:0,n:'القاهرة'},{km:95,n:'طنطا'},{km:130,n:'المحلة'},{km:219,n:'إسكندرية'}];
 var S={
-  mode:'menu', dist:0, speed:0, brake:false, score:0, hearts:3, riders:0, safe:0,
+  mode:'menu', dist:0, speed:0, brake:false, throttle:false, max:100, score:0, hearts:3, riders:0, safe:0,
   t:0, shake:0, boardT:0, boardSt:null, warnT:0, muted:false, missed:0
 };
 var props=[], obstacles=[], particles=[], puffs=[], nextPropKm=0, nextObKm=0.30, propSeed=1;
@@ -219,7 +249,7 @@ function spawnObstacle(km){
   else if(r<0.86) type='tuktuk';
   else type='cart';
   var animal = (type==='buffalo'||type==='camel'||type==='sheep');
-  obstacles.push({km:km, type:type, animal:animal, off:0, offT:0, cleared:false, hit:false, seed:km*31.7});
+  obstacles.push({km:km, type:type, animal:animal, off:0, offT:0, cleared:false, hit:false, seed:km*31.7, stuck:0});
 }
 function maybeSpawn(){
   while(nextObKm < S.dist+0.55){
@@ -265,8 +295,8 @@ function update(dt){
   S.t+=dt;
   if(S.toastUntil && S.t>S.toastUntil){ document.getElementById('toast').classList.remove('on'); S.toastUntil=0; }
   if(S.mode==='play'){
-    var acc = S.brake ? -13.0 : 5.0;
-    S.speed = clamp(S.speed + acc*dt, 0, MAXKMH);
+    var acc = S.brake ? -14.0 : (S.throttle ? 9.0 : -2.2);
+    S.speed = clamp(S.speed + acc*dt, 0, S.max);
     S.dist += (S.speed/3.6)*dt/1000;
     ensureProps(); maybeSpawn();
 
@@ -298,6 +328,8 @@ function update(dt){
       var d=(o.km-S.dist)*1000;
       if(d>1500){ continue; }
       if(o.animal && d<70 && S.speed<16){ o.cleared=true; o.offT=0; S.safe++; S.score+=20; toast('عدّت بسلام','+٢٠',1200); }
+      if(!o.animal && d<14 && S.speed<3){ o.stuck=(o.stuck||0)+dt;
+        if(o.stuck>7){ o.cleared=true; o.offT=0; toast('صاحب العربية زقّها ووسّع','كمّل'); } }
       if(d<=4.2){
         if(S.speed>16){ crash(o); }
         else { o.cleared=true; o.offT=0; S.safe++; S.score+=20; toast('عدّت بسلام','+٢٠',1200); }
@@ -361,7 +393,7 @@ function endGame(win){
 }
 
 function reset(){
-  S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.score=0; S.hearts=3; S.riders=0;
+  S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.throttle=false; S.score=0; S.hearts=3; S.riders=0;
   S.safe=0; S.shake=0; S.boardT=0; S.boardSt=null; S.missed=0; S.t=0; S.toastUntil=0;
   props=[]; obstacles=[]; particles=[]; puffs=[]; nextPropKm=0; nextObKm=0.30; propSeed=1;
   for(var i=0;i<STATIONS.length;i++){ STATIONS[i].done=(STATIONS[i].km===0); STATIONS[i].missed=false; STATIONS[i].boarded=false; STATIONS[i].riders=0; }
@@ -535,7 +567,7 @@ function drawTrack(){
   ctx.lineTo(px(4.2,1.2),py(1.2));
   ctx.closePath();
   var bg=ctx.createLinearGradient(0,HZ,0,H);
-  bg.addColorStop(0,'#b6a184'); bg.addColorStop(0.35,'#7c6a55'); bg.addColorStop(1,'#4d4238');
+  bg.addColorStop(0,'#c2a684'); bg.addColorStop(0.32,'#8a7257'); bg.addColorStop(1,'#4a3b30');
   ctx.fillStyle=bg; ctx.fill();
 
   /* sleepers */
@@ -565,6 +597,33 @@ function drawTrack(){
     ctx.beginPath(); ctx.arc(gx,gy,r,0,6.284); ctx.fill();
   }
 
+  /* trackside weeds */
+  for(i=0;i<70;i++){
+    var wh1=hash(i*5.31), wh2=hash(i*2.19), wh3=hash(i*7.77);
+    d=2.2+Math.pow(wh1,1.4)*55;
+    var side=wh3<0.5?-1:1;
+    var wx=px(side*(3.5+wh2*2.6),d), wy=py(d);
+    var ws=Math.max(0.6,sc(d)*0.16);
+    ctx.strokeStyle='rgba(58,74,36,'+((0.30+0.35*wh3)*(1-d/60)).toFixed(3)+')';
+    ctx.lineWidth=Math.max(0.5,ws*0.22);
+    for(var bl=0;bl<3;bl++){
+      var bx=wx+(bl-1)*ws*0.35;
+      ctx.beginPath(); ctx.moveTo(bx,wy);
+      ctx.quadraticCurveTo(bx+(bl-1)*ws*0.5, wy-ws*0.8, bx+(bl-1)*ws*0.9, wy-ws*1.5);
+      ctx.stroke();
+    }
+  }
+  /* kilometre posts */
+  var pk=Math.floor((S.dist*1000+3)/100)*100;
+  for(var kk=0;kk<3;kk++){
+    var pd=((pk+kk*100) - S.dist*1000);
+    if(pd<2||pd>150) continue;
+    var pxs=px(4.0,pd), pys=py(pd), ph=Math.max(4,sc(pd)*0.95);
+    ctx.fillStyle='rgba(238,232,216,.85)';
+    ctx.fillRect(pxs-ph*0.16,pys-ph,ph*0.32,ph);
+    ctx.fillStyle='rgba(40,36,30,.85)';
+    ctx.fillRect(pxs-ph*0.16,pys-ph,ph*0.32,ph*0.28);
+  }
   /* rails */
   for(var rr=0;rr<2;rr++){
     var cx=rr?0.7175:-0.7175;
@@ -594,7 +653,7 @@ function drawHeadlightPool(){
   ctx.save(); ctx.globalCompositeOperation='lighter';
   var cx=W*0.5, cy=H*0.86;
   var g=ctx.createRadialGradient(cx,cy,0,cx,cy,W*0.55);
-  g.addColorStop(0,'rgba(255,224,168,.22)'); g.addColorStop(0.45,'rgba(255,206,140,.09)');
+  g.addColorStop(0,'rgba(255,224,168,.12)'); g.addColorStop(0.45,'rgba(255,206,140,.05)');
   g.addColorStop(1,'rgba(255,190,120,0)');
   ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,W*0.55,H*0.20,0,0,6.284); ctx.fill();
   ctx.restore();
@@ -885,8 +944,8 @@ function drawPuffs(){
   for(var i=0;i<puffs.length;i++){
     var p=puffs[i], a=clamp(1-p.life/p.max,0,1);
     var g=ctx.createRadialGradient(p.x,p.y,p.r*0.15,p.x,p.y,p.r);
-    g.addColorStop(0,'rgba(236,232,226,'+(a*0.34).toFixed(3)+')');
-    g.addColorStop(0.55,'rgba(196,192,188,'+(a*0.20).toFixed(3)+')');
+    g.addColorStop(0,'rgba(240,236,230,'+(a*0.46).toFixed(3)+')');
+    g.addColorStop(0.55,'rgba(200,196,192,'+(a*0.26).toFixed(3)+')');
     g.addColorStop(1,'rgba(150,146,142,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.284); ctx.fill();
   }
@@ -1009,21 +1068,34 @@ function bindHold(el,on,off){
   el.addEventListener('pointerleave',function(){ el.classList.remove('down'); off&&off(); });
 }
 bindHold(document.getElementById('brake'),function(){S.brake=true;},function(){S.brake=false;});
+bindHold(document.getElementById('throttle'),function(){S.throttle=true;},function(){S.throttle=false;});
 document.getElementById('horn').addEventListener('pointerdown',function(e){ e.preventDefault(); horn(); },{passive:false});
 window.addEventListener('keydown',function(e){
   if(e.code==='Space'||e.code==='ArrowDown'){ e.preventDefault(); S.brake=true; }
+  if(e.code==='ArrowUp'||e.key==='w'||e.key==='W'){ e.preventDefault(); S.throttle=true; }
   if(e.key==='h'||e.key==='H'||e.key==='ك'){ horn(); }
 });
-window.addEventListener('keyup',function(e){ if(e.code==='Space'||e.code==='ArrowDown'){ S.brake=false; } });
+window.addEventListener('keyup',function(e){ if(e.code==='Space'||e.code==='ArrowDown'){ S.brake=false; } if(e.code==='ArrowUp'||e.key==='w'||e.key==='W'){ S.throttle=false; } });
 document.getElementById('mute').addEventListener('click',function(){
   muted=!muted; S.muted=muted; this.textContent=muted?'🔇':'🔊';
 });
+var TRAINS=[{n:'محلي',max:70},{n:'سريع',max:100},{n:'تالجو',max:130}];
+var pickIdx=0;
+function pickTrain(i){
+  pickIdx=i; S.max=TRAINS[i].max;
+  var cs=document.querySelectorAll('.tcard');
+  for(var k=0;k<cs.length;k++) cs[k].classList.toggle('sel',k===i);
+}
+(function(){
+  var cs=document.querySelectorAll('.tcard');
+  for(var k=0;k<cs.length;k++){ (function(kk){ cs[kk].addEventListener('click',function(){ pickTrain(kk); }); })(k); }
+})();
 function startGame(){
-  audioInit(); reset(); last=0;
+  audioInit(); hornInit(); pickTrain(pickIdx); reset(); S.max=TRAINS[pickIdx].max; last=0;
 }
 document.getElementById('start').addEventListener('click',startGame);
 document.getElementById('start2').addEventListener('click',startGame);
-document.addEventListener('visibilitychange',function(){ if(document.hidden) S.brake=true; });
+document.addEventListener('visibilitychange',function(){ if(document.hidden){ S.brake=false; last=0; } });
 
 resize();
 ensureProps();
