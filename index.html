@@ -281,6 +281,7 @@ var S={
   mode:'menu', dist:0, speed:0, brake:false, throttle:false, max:100, view:'chase', fuel:100, score:0, hearts:3, riders:0, safe:0,
   t:0, shake:0, boardT:0, boardSt:null, warnT:0, muted:false, missed:0
 };
+window.__S=S;
 var props=[], obstacles=[], particles=[], puffs=[], nextPropKm=0, nextObKm=0.30, propSeed=1;
 var others=[{km:0.55,xc:-9.6,v:-16},{km:0.95,xc:9.6,v:26}];
 
@@ -289,6 +290,10 @@ function zoneOf(km){
   if(km<126) return 1;     // Delta green
   if(km<186) return 2;     // town
   return 3;                // coast
+}
+function nearStation(km){
+  for(var i=0;i<STATIONS.length;i++){ if(Math.abs(km-STATIONS[i].km)<9) return true; }
+  return false;
 }
 function ensureProps(){
   while(nextPropKm < S.dist+0.85){
@@ -305,17 +310,24 @@ function ensureProps(){
       else { type = (r3<0.34?'palm':(r3<0.6?'house':(r3<0.8?'bush':'pole'))); }
       if(DAY && r3>0.30 && r3<0.78) type='house';
       if(side>0 && r2<0.22) type='pole';
+      if(DAY && !nearStation(km)){
+        if(r3<0.38) type='reed';
+        else if(r3<0.58) type='mudhouse';
+        else if(r3<0.78) type='bush';
+        else type='palm';
+        if(r2<0.16) type='reed';
+      }
       props.push({km:km+r3*0.014, x:lat, type:type, h:0.75+hash(s*6.1+i)*0.6, s:s*11+i});
     }
     if(DAY){
       var l2=propSeed++;
-      props.push({km:km+0.001, x:-(5.3+hash(l2*4.7)*4.0), type:'house', h:0.9, s:l2*19});
+      props.push({km:km+0.001, x:-(5.3+hash(l2*4.7)*4.0), type:(nearStation(km)?'house':'mudhouse'), h:0.9, s:l2*19});
     }
     var pl = propSeed++;
     props.push({km:km+0.004, x:-(10.5+hash(pl*3.3)*3.5), type:'palm', h:0.85+hash(pl*7.1)*0.5, s:pl*13});
     var pr = propSeed++;
     props.push({km:km+0.011, x:(10.5+hash(pr*5.9)*3.5), type:(hash(pr*2.7)<0.6?'palm':'bush'), h:0.8+hash(pr*4.1)*0.5, s:pr*17});
-    nextPropKm += (DAY?0.012:0.021);
+    nextPropKm += (DAY?(nearStation(km)?0.012:0.009):0.021);
   }
   var cut=S.dist-0.08;
   while(props.length && props[0].km<cut) props.shift();
@@ -748,6 +760,41 @@ function drawPole(X,Y,s,seed,d,x){
     ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(X,Y-h,s*2.2,0,6.284); ctx.fill();
   }
 }
+
+function drawReed(X,Y,s,seed){
+  var n=6+Math.floor(hash(seed)*5), hgt=s*(6.0+hash(seed*2.3)*4.5);
+  for(var i=0;i<n;i++){
+    var ox=(hash(seed*3.1+i*2.7)-0.5)*s*2.2;
+    var hh=hgt*(0.6+hash(seed*5.7+i)*0.55);
+    var lean=(hash(seed*7.3+i*1.9)-0.5)*s*1.6;
+    ctx.strokeStyle=DAY?'rgba(74,118,54,.96)':'rgba(10,18,12,.96)';
+    ctx.lineWidth=Math.max(1,s*0.10);
+    ctx.beginPath(); ctx.moveTo(X+ox,Y); ctx.quadraticCurveTo(X+ox+lean*0.45,Y-hh*0.62,X+ox+lean,Y-hh); ctx.stroke();
+    if(DAY && hash(seed+i*4.4)>0.42){
+      ctx.fillStyle='rgba(150,180,100,.92)';
+      ctx.beginPath(); ctx.ellipse(X+ox+lean,Y-hh,Math.max(1,s*0.16),Math.max(2,s*0.46),0,0,6.284); ctx.fill();
+    }
+  }
+}
+function drawMud(X,Y,s,seed){
+  var w=s*(4.4+hash(seed)*2.6), h=s*(3.0+hash(seed*3.3)*2.4);
+  ctx.fillStyle=DAY?'#b98a5c':'rgba(10,12,16,.97)';
+  ctx.fillRect(X-w*0.5,Y-h,w,h);
+  if(DAY){
+    ctx.fillStyle='rgba(214,186,146,.95)'; ctx.fillRect(X-w*0.5,Y-h,w,Math.max(1,s*0.26));
+    ctx.fillStyle='rgba(96,70,46,.9)'; ctx.fillRect(X-w*0.15,Y-s*1.5,w*0.30,s*1.5);
+    ctx.fillStyle='rgba(78,60,42,.75)'; ctx.fillRect(X+w*0.18,Y-h*0.60,w*0.18,h*0.20);
+    if(hash(seed*4.1)>0.5){ ctx.fillStyle='rgba(126,100,68,.95)'; ctx.fillRect(X-w*0.56,Y-h*1.10,w*0.34,s*0.42); }
+    if(hash(seed*8.7)>0.7){ ctx.fillStyle='rgba(92,120,72,.9)'; ctx.beginPath(); ctx.arc(X+w*0.42,Y-s*0.5,s*0.5,0,6.284); ctx.fill(); }
+  } else {
+    ctx.strokeStyle='rgba(255,196,130,.18)'; ctx.lineWidth=Math.max(0.6,s*0.07);
+    ctx.beginPath(); ctx.moveTo(X-w*0.5,Y-h); ctx.lineTo(X+w*0.5,Y-h); ctx.stroke();
+    if(hash(seed*5.3)>0.6){
+      ctx.fillStyle='rgba(255,198,112,.75)';
+      ctx.fillRect(X-w*0.14,Y-h*0.60,Math.max(1,w*0.14),Math.max(1,h*0.16));
+    }
+  }
+}
 function drawBush(X,Y,s,seed){
   var w=Math.min(s*(1.2+hash(seed)*1.6), W*0.05);
   ctx.fillStyle=DAY?'rgba(56,104,48,.95)':'rgba(8,14,10,.95)';
@@ -798,6 +845,8 @@ function drawProp(p,d){
   else if(p.type==='pole') drawPole(X,Y,s,p.s,d,p.x);
   else if(p.type==='bush') drawBush(X,Y,s,p.s);
   else if(p.type==='boat') drawBoat(X,Y,s,p.s);
+  else if(p.type==='reed') drawReed(X,Y,s,p.s);
+  else if(p.type==='mudhouse') drawMud(X,Y,s,p.s);
   ctx.restore();
 }
 
