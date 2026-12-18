@@ -1091,11 +1091,17 @@ function drawLocoNose(){
   ctx.strokeStyle='rgba(255,190,160,.35)'; ctx.lineWidth=Math.max(1,W*0.005);
   ctx.beginPath(); ctx.moveTo(cx-chNear*0.92,sillY); ctx.lineTo(cx-chFar,farY); ctx.stroke();
   /* exhaust stack near the far end of the hood */
-  var sy=farY+(sillY-farY)*0.13, sw=W*0.036;
-  ctx.fillStyle='#2a1a18';
-  ctx.fillRect(cx-sw*0.5,sy-sw*1.25,sw,sw*1.25);
-  ctx.fillStyle='#4a2a24';
-  ctx.fillRect(cx-sw*0.62,sy-sw*1.42,sw*1.24,sw*0.24);
+  var sy=farY+(sillY-farY)*0.16, sw=W*0.030;
+  var sg2=ctx.createLinearGradient(cx-sw*0.5,0,cx+sw*0.5,0);
+  sg2.addColorStop(0,'#241a17'); sg2.addColorStop(0.45,'#4a3530'); sg2.addColorStop(1,'#1c1412');
+  ctx.fillStyle=sg2;
+  ctx.beginPath();
+  ctx.moveTo(cx-sw*0.5,sy); ctx.lineTo(cx-sw*0.42,sy-sw*1.15);
+  ctx.lineTo(cx+sw*0.42,sy-sw*1.15); ctx.lineTo(cx+sw*0.5,sy); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#7a5a4c';
+  ctx.beginPath(); ctx.ellipse(cx,sy-sw*1.15,sw*0.42,sw*0.13,0,0,6.284); ctx.fill();
+  ctx.fillStyle='rgba(20,14,12,.9)';
+  ctx.beginPath(); ctx.ellipse(cx,sy-sw*1.15,sw*0.30,sw*0.09,0,0,6.284); ctx.fill();
   S.smokeX=cx; S.smokeY=sy-sw*1.5;
   /* marker lamps at the far corners of the hood */
   var lw=Math.max(3,W*0.024);
