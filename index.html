@@ -1416,9 +1416,9 @@ function frame(ts){
 
   ctx.save();
   if(S.shake>0) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake);
-  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawCatenary(); drawCrossings();
-  if(DAY){ drawProps(); drawOthers(); drawOverpass(); drawLocoNose(); drawPuffs(); }
-  else { drawHeadlightBeam(); drawProps(); drawOthers(); drawPuffs(); drawTrain(); }
+  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawCatenary();
+  if(DAY){ drawProps(); drawOthers(); drawOverpass(); drawCrossings(); drawLocoNose(); drawPuffs(); }
+  else { drawProps(); drawOthers(); drawCrossings(); drawHeadlightBeam(); drawPuffs(); drawTrain(); }
   drawParticles();
   ctx.restore();
   hud();
