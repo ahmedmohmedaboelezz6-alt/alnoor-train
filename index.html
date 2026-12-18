@@ -762,9 +762,10 @@ function drawPole(X,Y,s,seed,d,x){
 }
 
 function drawReed(X,Y,s,seed){
-  var n=6+Math.floor(hash(seed)*5), hgt=s*(6.0+hash(seed*2.3)*4.5);
+  var n=9+Math.floor(hash(seed)*6), hgt=s*(8.5+hash(seed*2.3)*5.5);
+  if(DAY){ ctx.fillStyle='rgba(96,132,66,.55)'; ctx.beginPath(); ctx.ellipse(X,Y,s*2.6,s*0.55,0,0,6.284); ctx.fill(); }
   for(var i=0;i<n;i++){
-    var ox=(hash(seed*3.1+i*2.7)-0.5)*s*2.2;
+    var ox=(hash(seed*3.1+i*2.7)-0.5)*s*2.9;
     var hh=hgt*(0.6+hash(seed*5.7+i)*0.55);
     var lean=(hash(seed*7.3+i*1.9)-0.5)*s*1.6;
     ctx.strokeStyle=DAY?'rgba(74,118,54,.96)':'rgba(10,18,12,.96)';
