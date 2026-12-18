@@ -307,6 +307,10 @@ function ensureProps(){
       if(side>0 && r2<0.22) type='pole';
       props.push({km:km+r3*0.014, x:lat, type:type, h:0.75+hash(s*6.1+i)*0.6, s:s*11+i});
     }
+    if(DAY){
+      var l2=propSeed++;
+      props.push({km:km+0.001, x:-(5.3+hash(l2*4.7)*4.0), type:'house', h:0.9, s:l2*19});
+    }
     var pl = propSeed++;
     props.push({km:km+0.004, x:-(10.5+hash(pl*3.3)*3.5), type:'palm', h:0.85+hash(pl*7.1)*0.5, s:pl*13});
     var pr = propSeed++;
