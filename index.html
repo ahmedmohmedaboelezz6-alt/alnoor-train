@@ -221,7 +221,7 @@ function resize(){
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if(DAY){ HZ=Math.round(H*0.42); VPX=W*0.5; CAMX=0; EYE=2.7; FOC=Math.max(W*1.02,H*0.62); }
-  else { HZ=Math.round(H*0.38); VPX=W*0.335; CAMX=3.4; EYE=13.5; FOC=Math.max(W*1.02,H*0.62); }
+  else { HZ=Math.round(H*0.36); VPX=W*0.5; CAMX=0; EYE=22.0; FOC=Math.max(W*1.02,H*0.62); }
 }
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',function(){setTimeout(resize,180);});
@@ -989,26 +989,26 @@ function drawVehicle(d1, d2, kind, xc){
 
 function drawTrain(){
   /* far to near: loco, then wagons toward the camera */
-  var locoTop = drawVehicle(52,66,'loco');
+  var locoTop = drawVehicle(62,76,'loco');
   /* headlight on the loco front */
-  var hx=px(0,66), hy=py(66,1.1), hr=Math.max(3,sc(66)*0.35);
+  var hx=px(0,76), hy=py(76,1.4), hr=Math.max(3,sc(76)*0.35);
   var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*7);
   hg.addColorStop(0,'rgba(255,248,214,.95)'); hg.addColorStop(0.2,'rgba(255,226,150,.55)');
   hg.addColorStop(1,'rgba(255,206,120,0)');
   ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*7,0,6.284); ctx.fill();
   /* chimney + smoke anchor on the loco */
-  var chx=px(0,60), chy=py(60,3.9), chw=Math.max(2,sc(60)*0.35);
+  var chx=px(0,68), chy=py(68,4.4), chw=Math.max(2,sc(68)*0.35);
   ctx.fillStyle='rgba(20,16,16,1)';
   ctx.fillRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
   ctx.strokeStyle='rgba(255,190,120,.4)'; ctx.lineWidth=Math.max(0.6,chw*0.18);
   ctx.strokeRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
-  drawVehicle(50,62,'wagon');
-  drawVehicle(38,49,'wagon');
-  var last=drawVehicle(26,36,'wagon');
+  drawVehicle(46,56,'wagon');
+  drawVehicle(34,44,'wagon');
+  var last=drawVehicle(22,32,'wagon');
   /* tail lamps on the nearest wagon */
-  var tl=px(0,26), ty=py(26,1.5), tr=Math.max(2,sc(26)*0.14);
+  var tl=px(0,22), ty=py(22,1.5), tr=Math.max(2,sc(22)*0.14);
   for(var k=-1;k<=1;k+=2){
-    var tx=px(k*0.9,26);
+    var tx=px(k*0.9,22);
     var tg=ctx.createRadialGradient(tx,ty,0,tx,ty,tr*6);
     tg.addColorStop(0,'rgba(255,80,60,.95)'); tg.addColorStop(1,'rgba(255,60,40,0)');
     ctx.fillStyle=tg; ctx.beginPath(); ctx.arc(tx,ty,tr*6,0,6.284); ctx.fill();
