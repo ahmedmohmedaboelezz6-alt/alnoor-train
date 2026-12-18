@@ -18,20 +18,20 @@ canvas{display:block;width:100%;height:100%}
 #top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;
   justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
 .card{background:linear-gradient(180deg,rgba(16,26,42,.92),rgba(9,15,26,.92));
-  border:1px solid rgba(120,180,255,.22);border-radius:10px;padding:6px 9px;color:#dbe9ff;
+  border:1px solid rgba(120,180,255,.22);border-radius:9px;padding:4px 7px;color:#dbe9ff;
   box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
-.card .k{font-size:8.5px;letter-spacing:.4px;color:#7fa4cc;font-weight:700}
-.card .v{font-size:15px;font-weight:900;color:#eaf3ff;font-variant-numeric:tabular-nums;line-height:1.1}
+.card .k{font-size:7.5px;letter-spacing:.4px;color:#7fa4cc;font-weight:700}
+.card .v{font-size:13px;font-weight:900;color:#eaf3ff;font-variant-numeric:tabular-nums;line-height:1.1}
 .card .v i{font-style:normal;font-size:9px;color:#8fb6dd;font-weight:700}
-.fuel{width:44px;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+.fuel{width:34px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
 .fuel i{display:block;height:100%;background:linear-gradient(90deg,#63d06a,#b7e86a);transition:width .3s}
 #mini{position:absolute;left:10px;bottom:calc(124px + env(safe-area-inset-bottom));width:62px;height:62px;
   border-radius:50%;border:1px solid rgba(120,180,255,.28);background:rgba(6,10,18,.8);pointer-events:none}
 #name{display:flex;align-items:center;gap:7px}
 #name .logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(160deg,#ffcf6b,#d98a1c);
   display:flex;align-items:center;justify-content:center;font-size:12px;color:#2a1a05;font-weight:900}
-#name .t{font-size:13px;font-weight:900;color:#ffe6b8}
-#name .s{font-size:8px;color:#8fb6dd}
+#name .t{font-size:11.5px;font-weight:900;color:#ffe6b8}
+#name .s{display:none}
 #prog{position:absolute;left:12px;right:12px;top:calc(58px + env(safe-area-inset-top))}
 #prog .track{position:relative;height:5px;background:rgba(6,10,18,.75);border-radius:99px;border:1px solid rgba(120,180,255,.20)}
 #prog .track i{position:absolute;top:0;right:0;bottom:0;width:0%;border-radius:99px;
@@ -128,11 +128,11 @@ h1{font-size:clamp(26px,8.4vw,42px);font-weight:900;letter-spacing:.5px;
   <div id="vig"></div>
 
   <div id="top">
-    <div class="card" id="name">
+    <div class="card" id="name" style="flex:0 0 auto">
       <div class="logo">ن</div>
       <div><div class="t">قطار النور</div><div class="s">القاهرة ← إسكندرية</div></div>
     </div>
-    <div style="display:flex;gap:6px">
+    <div style="display:flex;gap:4px;flex-wrap:nowrap">
       <div class="card"><div class="k">ركاب</div><div class="v" id="pax">0</div></div>
       <div class="card"><div class="k">نقاط</div><div class="v" id="score">0</div></div>
       <div class="card"><div class="k">قلوب</div><div class="v" id="hearts" style="color:#ff6b6b">♥♥♥</div></div>
