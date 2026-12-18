@@ -902,49 +902,75 @@ function drawObstacle(o,d){
 
 /* ---------- station ---------- */
 function drawStation(st,sd){
-  var d0=Math.max(0.8,sd-95), d1=sd+26, x0=2.35, x1=7.2;
+  var d0=Math.max(2.0,sd-95), d1=sd+26, x0=2.35, x1=7.4, pt=0.35, roofY=3.75;
   ctx.save();
+  /* platform front face (track side) */
   ctx.beginPath();
   ctx.moveTo(px(x0,d0),py(d0,0)); ctx.lineTo(px(x0,d1),py(d1,0));
-  ctx.lineTo(px(x1,d1),py(d1,0)); ctx.lineTo(px(x1,d0),py(d0,0)); ctx.closePath();
-  ctx.fillStyle='#1c1d22'; ctx.fill();
+  ctx.lineTo(px(x0,d1),py(d1,pt)); ctx.lineTo(px(x0,d0),py(d0,pt)); ctx.closePath();
+  ctx.fillStyle=DAY?'#8d887c':'rgba(18,20,24,.98)'; ctx.fill();
+  /* platform top */
   ctx.beginPath();
-  ctx.moveTo(px(x0,d0),py(d0,0.01)); ctx.lineTo(px(x0,d1),py(d1,0.01));
-  ctx.lineTo(px(x0+0.35,d1),py(d1,0.01)); ctx.lineTo(px(x0+0.35,d0),py(d0,0.01)); ctx.closePath();
-  ctx.fillStyle='rgba(255,206,84,.55)'; ctx.fill();
-  ctx.fillStyle='rgba(16,18,22,.98)';
+  ctx.moveTo(px(x0,d0),py(d0,pt)); ctx.lineTo(px(x0,d1),py(d1,pt));
+  ctx.lineTo(px(x1,d1),py(d1,pt)); ctx.lineTo(px(x1,d0),py(d0,pt)); ctx.closePath();
+  ctx.fillStyle=DAY?'#b3ada0':'rgba(26,28,34,.98)'; ctx.fill();
+  /* yellow safety line along the edge */
   ctx.beginPath();
-  ctx.moveTo(px(x0+0.5,d0),py(d0,2.6)); ctx.lineTo(px(x0+0.5,d1),py(d1,2.6));
-  ctx.lineTo(px(x1+0.6,d1),py(d1,2.6)); ctx.lineTo(px(x1+0.6,d0),py(d0,2.6)); ctx.closePath(); ctx.fill();
-  for(var k=0;k<7;k++){
-    var pd=d0+(d1-d0)*(k/6);
-    ctx.fillStyle='rgba(12,14,18,.98)';
-    ctx.fillRect(px(x0+0.7,pd),py(pd,2.6),Math.max(1,sc(pd)*0.18),Math.max(2,py(pd,0)-py(pd,2.6)));
-    var lx=px(x0+0.7,pd), ly=py(pd,2.55), lr=Math.max(4,sc(pd)*2.2);
-    var lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lr);
-    lg.addColorStop(0,'rgba(255,220,160,.65)'); lg.addColorStop(1,'rgba(255,220,160,0)');
-    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,lr,0,6.284); ctx.fill();
+  ctx.moveTo(px(x0+0.10,d0),py(d0,pt+0.01)); ctx.lineTo(px(x0+0.10,d1),py(d1,pt+0.01));
+  ctx.lineTo(px(x0+0.62,d1),py(d1,pt+0.01)); ctx.lineTo(px(x0+0.62,d0),py(d0,pt+0.01)); ctx.closePath();
+  ctx.fillStyle='rgba(240,196,60,.92)'; ctx.fill();
+  /* canopy: underside + fascia, only once we are close enough to be under it */
+  var c0=Math.max(d0,7), c1=d1;
+  if(c1>c0){
+    ctx.beginPath();
+    ctx.moveTo(px(x0-0.25,c0),py(c0,roofY)); ctx.lineTo(px(x0-0.25,c1),py(c1,roofY));
+    ctx.lineTo(px(x1+0.5,c1),py(c1,roofY)); ctx.lineTo(px(x1+0.5,c0),py(c0,roofY)); ctx.closePath();
+    ctx.fillStyle=DAY?'rgba(120,116,108,.96)':'rgba(22,24,30,.98)'; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(px(x0-0.25,c0),py(c0,roofY)); ctx.lineTo(px(x0-0.25,c1),py(c1,roofY));
+    ctx.lineTo(px(x0-0.25,c1),py(c1,roofY-0.30)); ctx.lineTo(px(x0-0.25,c0),py(c0,roofY-0.30)); ctx.closePath();
+    ctx.fillStyle=DAY?'#e8e2d4':'rgba(40,42,50,.98)'; ctx.fill();
   }
-  var bs=sc(d0+12), bx=px(x0+1.1,d0+12), by=py(d0+12,2.9);
-  var bw=Math.max(14,bs*3.4), bh=Math.max(7,bs*1.15);
+  /* pillars */
+  for(var k=0;k<6;k++){
+    var pd=c0+(c1-c0)*(k/5.4);
+    ctx.fillStyle=DAY?'rgba(96,92,86,.95)':'rgba(12,14,18,.98)';
+    ctx.fillRect(px(x0+0.12,pd),py(pd,roofY),Math.max(1,sc(pd)*0.16),Math.max(2,py(pd,pt)-py(pd,roofY)));
+  }
+  /* waiting people on the platform */
+  for(var pp=0;pp<6;pp++){
+    var hh=hash(st.km*3.7+pp); if(hh<0.30) continue;
+    var pdd=Math.max(d0+6,d0+7+pp*7);
+    if(pdd>d1-2) break;
+    var ppx=px(x0+1.15+hh*1.1,pdd), ppy=py(pdd,pt), ps=Math.max(1.4,sc(pdd)*1.75);
+    ctx.fillStyle=DAY?(pp%2?'rgba(28,34,52,.96)':'rgba(84,48,40,.96)'):'rgba(12,12,16,.98)';
+    ctx.fillRect(ppx-ps*0.11,ppy-ps*0.70,ps*0.22,ps*0.50);
+    ctx.beginPath(); ctx.arc(ppx,ppy-ps*0.78,ps*0.13,0,6.284); ctx.fill();
+    if(DAY){ ctx.fillStyle='rgba(150,120,90,.9)'; ctx.fillRect(ppx-ps*0.12,ppy-ps*0.22,ps*0.24,ps*0.10); }
+  }
+  /* station name board: blue with white text, kept at a readable distance */
+  var sgd=clamp(d0+16,26,Math.max(27,d1-8));
+  var bs=sc(sgd), bx=px(x0+1.0,sgd), by=py(sgd,3.05);
+  var bw=Math.min(W*0.72,Math.max(16,bs*3.6)), bh=Math.min(H*0.09,Math.max(8,bs*1.05));
   ctx.fillStyle='#0d3f86'; ctx.fillRect(bx-bw*0.5,by-bh*0.5,bw,bh);
-  ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineWidth=Math.max(0.8,bs*0.07); ctx.strokeRect(bx-bw*0.5,by-bh*0.5,bw,bh);
+  ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=Math.max(0.8,bh*0.06);
+  ctx.strokeRect(bx-bw*0.5,by-bh*0.5,bw,bh);
   if(bw>34){
     ctx.fillStyle='#ffffff'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.font='bold '+Math.max(7,bh*0.55)+'px "Segoe UI",Tahoma,sans-serif';
-    ctx.fillText(st.n,bx,by+bh*0.02);
+    ctx.font='bold '+Math.max(7,bh*0.52)+'px "Segoe UI",Tahoma,sans-serif';
+    ctx.fillText(st.n,bx,by+bh*0.03);
   }
-  for(var pp=0;pp<5;pp++){
-    var hh=hash(st.km*3.7+pp); if(hh<0.35) continue;
-    var ppx=px(x0+1.4+hh*0.9,d0+8+pp*9), ppy=py(d0+8+pp*9,0), ps=Math.max(1.2,sc(d0+8+pp*9)*1.75);
-    ctx.fillStyle='rgba(12,12,14,.98)';
-    ctx.fillRect(ppx-ps*0.10,ppy-ps*0.72,ps*0.20,ps*0.50);
-    ctx.beginPath(); ctx.arc(ppx,ppy-ps*0.80,ps*0.12,0,6.284); ctx.fill();
+  /* lamp posts under the canopy */
+  for(var k2=0;k2<4;k2++){
+    var ld=c0+(c1-c0)*(0.15+k2*0.25);
+    var lx=px(x0+0.5,ld), ly=py(ld,roofY-0.12), lr=Math.max(5,sc(ld)*1.9);
+    var lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lr);
+    lg.addColorStop(0,'rgba(255,228,170,.55)'); lg.addColorStop(1,'rgba(255,220,160,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,lr,0,6.284); ctx.fill();
   }
   ctx.restore();
 }
 
-/* ---------- smoke / particles ---------- */
 function drawPuffs(){
   for(var i=0;i<puffs.length;i++){
     var p=puffs[i], a=clamp(1-p.life/p.max,0,1);
