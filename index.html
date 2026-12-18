@@ -1048,7 +1048,7 @@ function drawLocoNose(){
 function drawOthers(){
   for(var i=0;i<others.length;i++){
     var o=others[i], base=(o.km-S.dist)*1000;
-    if(base<-60||base>260) continue;
+    if(base<24||base>130) continue;
     var dir=o.v>0?-1:1;
     var d1=Math.max(3,base), d2=Math.max(9,base+16*dir), d3=Math.max(20,base+34*dir);
     drawVehicle(d1, Math.min(d2,d1+14), 'wagon', o.xc);
@@ -1168,8 +1168,8 @@ function drawOverpass(){
   for(var k=k0;k<=k1;k++){
     var km=k*step+1.2;
     var d=(km-S.dist)*1000;
-    if(d<-30||d>480) continue;
-    var d1=Math.max(1.5,d), d2=d1+11;
+    if(d<34||d>480) continue;
+    var d1=d, d2=d1+11;
     var yTop=py(d1,7.4), yBot=py(d1,6.1), yTop2=py(d2,7.4), yBot2=py(d2,6.1);
     /* deck */
     ctx.beginPath();
