@@ -1533,11 +1533,11 @@ var TRAINS=[{n:'محلي',max:70},{n:'سريع',max:100},{n:'تالجو',max:130
 var pickIdx=0;
 function pickTrain(i){
   pickIdx=i; S.max=TRAINS[i].max;
-  var cs=document.querySelectorAll('.tcard');
+  var cs=document.querySelectorAll('.tcard[data-i]');
   for(var k=0;k<cs.length;k++) cs[k].classList.toggle('sel',k===i);
 }
 (function(){
-  var cs=document.querySelectorAll('.tcard');
+  var cs=document.querySelectorAll('.tcard[data-i]');
   for(var k=0;k<cs.length;k++){ (function(kk){ cs[kk].addEventListener('click',function(){ pickTrain(kk); }); })(k); }
 })();
 var viewIdx=0;
