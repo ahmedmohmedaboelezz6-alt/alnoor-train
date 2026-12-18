@@ -248,7 +248,14 @@ function noiseBurst(dur,vol,freq){
   var g=AC.createGain(); g.gain.value=vol||0.3;
   src.connect(f); f.connect(g); g.connect(AC.destination); src.start();
 }
-var hornEl=null, hornReady=false;
+var hornEl=null, hornReady=false, stopEl=null, stopCd=0;
+function stopInit(){
+  try{ stopEl=new Audio('stop.mp3'); stopEl.preload='auto'; stopEl.volume=0.95; }catch(e){ stopEl=null; }
+}
+function sndStop(){
+  if(muted||!stopEl) return;
+  try{ stopEl.currentTime=0; var p=stopEl.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+}
 function hornInit(){
   try{
     hornEl=new Audio('horn.mp3');
@@ -470,7 +477,7 @@ function endGame(win){
 }
 
 function reset(){
-  S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.throttle=false; S.fuel=100; S.score=0; S.hearts=3; S.riders=0;
+  S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.throttle=false; S.fuel=100; S.wasSpeed=0; S.score=0; S.hearts=3; S.riders=0;
   S.safe=0; S.shake=0; S.boardT=0; S.boardSt=null; S.missed=0; S.t=0; S.toastUntil=0;
   props=[]; obstacles=[]; particles=[]; puffs=[]; nextPropKm=0; nextObKm=0.30; propSeed=1;
   others=[{km:0.55,xc:-9.6,v:-16},{km:0.95,xc:9.6,v:26}];
@@ -1309,7 +1316,7 @@ function pickView(i){
   for(var k=0;k<vs.length;k++){ (function(kk){ vs[kk].addEventListener('click',function(){ pickView(kk); }); })(k); }
 })();
 function startGame(){
-  audioInit(); hornInit(); pickTrain(pickIdx); pickView(viewIdx); reset(); S.max=TRAINS[pickIdx].max; last=0;
+  audioInit(); hornInit(); stopInit(); pickTrain(pickIdx); pickView(viewIdx); reset(); S.max=TRAINS[pickIdx].max; last=0;
 }
 document.getElementById('start').addEventListener('click',startGame);
 document.getElementById('start2').addEventListener('click',startGame);
