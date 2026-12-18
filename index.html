@@ -925,8 +925,8 @@ function drawVehicle(d1, d2, kind, xc, scl){
   var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
   var farT=[px(xc-w,d2),py(d2,h)], farTR=[px(xc+w,d2),py(d2,h)];
   var bodyTop = kind==='loco' ? 'rgba(206,46,36,1)' : 'rgba(122,32,30,1)';
-  var bodySide= kind==='loco' ? 'rgba(186,42,34,1)' : (DAY?'rgba(238,230,210,1)':'rgba(178,170,152,1)');
-  var bodyRear= kind==='loco' ? 'rgba(224,64,48,1)' : 'rgba(184,48,40,1)';
+  var bodySide= kind==='loco' ? 'rgba(186,42,34,1)' : (DAY?'rgba(238,230,210,1)':'rgba(118,114,106,1)');
+  var bodyRear= kind==='loco' ? 'rgba(224,64,48,1)' : (DAY?'rgba(184,48,40,1)':'rgba(104,50,46,1)');
   /* right side */
   ctx.beginPath();
   ctx.moveTo(nearR[0],nearR[1]); ctx.lineTo(farR[0],farR[1]);
@@ -989,8 +989,8 @@ function drawVehicle(d1, d2, kind, xc, scl){
 
 function drawTrain(){
   /* far to near: two dark carriages, then the loco nearest so the eye lands on it */
-  drawVehicle(88,98,'wagon');
-  drawVehicle(56,66,'wagon');
+  drawVehicle(92,102,'wagon');
+  drawVehicle(60,70,'wagon');
   /* headlight beam reaching forward from the loco front */
   var ax=px(0,48), ay=py(48,1.7);
   var byy=py(400,1.7), bl=px(-9,400), br=px(9,400);
@@ -1000,11 +1000,11 @@ function drawTrain(){
   ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bl,byy); ctx.lineTo(br,byy); ctx.closePath(); ctx.fill();
   var locoTop = drawVehicle(34,48,'loco',0,1.18);
   /* lamp cluster on the loco front */
-  var hx=px(0,48), hy=py(48,1.9), hr=Math.max(3,sc(48)*0.30);
-  var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*6);
-  hg.addColorStop(0,'rgba(255,250,220,.98)'); hg.addColorStop(0.16,'rgba(255,232,160,.55)');
+  var hx=px(0,48), hy=py(48,3.4), hr=Math.max(3,sc(48)*0.30);
+  var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*8);
+  hg.addColorStop(0,'rgba(255,250,220,.95)'); hg.addColorStop(0.14,'rgba(255,232,160,.45)');
   hg.addColorStop(1,'rgba(255,206,120,0)');
-  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*6,0,6.284); ctx.fill();
+  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*8,0,6.284); ctx.fill();
   /* lit cab windows on the loco */
   var cw=sc(42)*0.30, cy=py(42,2.5), cx0=px(-0.55,42), cx1=px(0.55,42);
   ctx.fillStyle='rgba(255,206,120,.85)';
