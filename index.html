@@ -626,6 +626,21 @@ function drawTrack(){
     ctx.fillStyle=(h3>0.55?'rgba(150,148,140,':'rgba(30,30,32,')+((0.05+0.12*h3)*(1-d/44)).toFixed(3)+')';
     ctx.beginPath(); ctx.arc(gx,gy,r,0,6.284); ctx.fill();
   }
+  if(DAY){
+    for(var gi=0;gi<90;gi++){
+      var gh1=hash(gi*5.31), gh2=hash(gi*2.19), gh3=hash(gi*7.77);
+      var gd=2.2+Math.pow(gh1,1.3)*52, gside=gh3<0.5?-1:1;
+      var gx2=px(gside*(3.4+gh2*3.0),gd), gy2=py(gd), gs=Math.max(0.8,sc(gd)*0.30);
+      ctx.strokeStyle='rgba(150,150,70,'+((0.45+0.35*gh3)*(1-gd/64)).toFixed(3)+')';
+      ctx.lineWidth=Math.max(0.6,gs*0.16);
+      for(var bl2=0;bl2<4;bl2++){
+        var bx2=gx2+(bl2-1.5)*gs*0.30;
+        ctx.beginPath(); ctx.moveTo(bx2,gy2);
+        ctx.quadraticCurveTo(bx2+(bl2-1.5)*gs*0.5, gy2-gs*1.1, bx2+(bl2-1.5)*gs*1.1, gy2-gs*(1.6+0.5*gh3));
+        ctx.stroke();
+      }
+    }
+  }
   /* the player's rails on top, catching the headlight */
   drawYardTrack(0,false);
 }
@@ -894,8 +909,8 @@ function drawVehicle(d1, d2, kind, xc){
   var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
   var farT=[px(xc-w,d2),py(d2,h)], farTR=[px(xc+w,d2),py(d2,h)];
   var bodyTop = kind==='loco' ? 'rgba(178,44,38,1)' : 'rgba(122,32,30,1)';
-  var bodySide= kind==='loco' ? 'rgba(150,38,34,1)' : 'rgba(96,26,26,1)';
-  var bodyRear= kind==='loco' ? 'rgba(190,52,44,1)' : 'rgba(110,30,28,1)';
+  var bodySide= kind==='loco' ? 'rgba(150,38,34,1)' : 'rgba(238,230,210,1)';
+  var bodyRear= kind==='loco' ? 'rgba(190,52,44,1)' : 'rgba(184,48,40,1)';
   /* right side */
   ctx.beginPath();
   ctx.moveTo(nearR[0],nearR[1]); ctx.lineTo(farR[0],farR[1]);
@@ -905,16 +920,24 @@ function drawVehicle(d1, d2, kind, xc){
   ctx.beginPath();
   ctx.moveTo(nearT[0],nearT[1]); ctx.lineTo(nearTR[0],nearTR[1]);
   ctx.lineTo(farTR[0],farTR[1]); ctx.lineTo(farT[0],farT[1]); ctx.closePath();
-  ctx.fillStyle='rgba(34,30,30,1)'; ctx.fill();
+  ctx.fillStyle=kind==='loco'?'rgba(34,30,30,1)':'rgba(168,168,166,1)'; ctx.fill();
   /* rear face */
   ctx.beginPath();
   ctx.moveTo(near[0],near[1]); ctx.lineTo(nearR[0],nearR[1]);
   ctx.lineTo(nearTR[0],nearTR[1]); ctx.lineTo(nearT[0],nearT[1]); ctx.closePath();
   ctx.fillStyle=bodyRear; ctx.fill();
-  /* grey lower band + ENR badge */
-  var by0=py(d1,h*0.18), by1=py(d1,h*0.42), by2=py(d2,h*0.42), by3=py(d2,h*0.18);
-  ctx.beginPath(); ctx.moveTo(nearR[0],by0); ctx.lineTo(farR[0],by1); ctx.lineTo(farR[0],by2); ctx.lineTo(nearR[0],by3); ctx.closePath();
-  ctx.fillStyle='rgba(206,206,204,.92)'; ctx.fill();
+  if(kind==='loco'){
+    var by0=py(d1,h*0.18), by1=py(d1,h*0.42), by2=py(d2,h*0.42), by3=py(d2,h*0.18);
+    ctx.beginPath(); ctx.moveTo(nearR[0],by0); ctx.lineTo(farR[0],by1); ctx.lineTo(farR[0],by2); ctx.lineTo(nearR[0],by3); ctx.closePath();
+    ctx.fillStyle='rgba(206,206,204,.92)'; ctx.fill();
+  } else {
+    var r0=py(d1,h*0.50), r1=py(d1,h*0.72), r2=py(d2,h*0.72), r3=py(d2,h*0.50);
+    ctx.beginPath(); ctx.moveTo(nearR[0],r0); ctx.lineTo(farR[0],r1); ctx.lineTo(farR[0],r2); ctx.lineTo(nearR[0],r3); ctx.closePath();
+    ctx.fillStyle='rgba(184,48,40,.98)'; ctx.fill();
+    var k0=py(d1,0), k1=py(d1,h*0.18), k2=py(d2,h*0.18), k3=py(d2,0);
+    ctx.beginPath(); ctx.moveTo(nearR[0],k0); ctx.lineTo(farR[0],k3); ctx.lineTo(farR[0],k2); ctx.lineTo(nearR[0],k1); ctx.closePath();
+    ctx.fillStyle='rgba(38,34,34,1)'; ctx.fill();
+  }
   if(kind==='loco'){
     var bd=px(xc+w+0.02,d1+(d2-d1)*0.55), bdy=py(d1+(d2-d1)*0.55,h*0.42), br=Math.max(2,sc(d1+(d2-d1)*0.55)*0.55);
     ctx.fillStyle='rgba(245,245,240,.95)'; ctx.beginPath(); ctx.arc(bd,bdy,br,0,6.284); ctx.fill();
@@ -926,10 +949,11 @@ function drawVehicle(d1, d2, kind, xc){
   for(i=0;i<steps;i++){
     var t0=0.12+i*0.22, t1=t0+0.13;
     var dd0=d1+(d2-d1)*t0, dd1=d1+(d2-d1)*t1;
-    var y0=py(dd0,h*0.62), y1=py(dd0,h*0.86), y2=py(dd1,h*0.86), y3=py(dd1,h*0.62);
+    var wy0=(kind==='loco')?0.62:0.50, wy1=(kind==='loco')?0.86:0.72;
+    var y0=py(dd0,h*wy0), y1=py(dd0,h*wy1), y2=py(dd1,h*wy1), y3=py(dd1,h*wy0);
     var xa=px(xc+w+0.01,dd0), xb=px(xc+w+0.01,dd1);
     ctx.beginPath(); ctx.moveTo(xa,y0); ctx.lineTo(xb,y1); ctx.lineTo(xb,y2); ctx.lineTo(xa,y3); ctx.closePath();
-    ctx.fillStyle=(hash(d1*3.1+i)>0.35)?'rgba(255,206,140,.82)':'rgba(40,40,46,.9)';
+    ctx.fillStyle=(hash(d1*3.1+i)>0.30)?(DAY?'rgba(92,120,140,.92)':'rgba(255,206,140,.82)'):(DAY?'rgba(52,70,86,.92)':'rgba(40,40,46,.9)');
     ctx.fill();
   }
   /* rim light along the roof edge */
