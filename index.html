@@ -926,11 +926,11 @@ function drawStation(st,sd){
     ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,lr,0,6.284); ctx.fill();
   }
   var bs=sc(d0+12), bx=px(x0+1.1,d0+12), by=py(d0+12,2.9);
-  var bw=Math.max(10,bs*2.6), bh=Math.max(6,bs*0.95);
-  ctx.fillStyle='rgba(10,26,44,.96)'; ctx.fillRect(bx-bw*0.5,by-bh*0.5,bw,bh);
-  ctx.strokeStyle='rgba(255,222,168,.85)'; ctx.lineWidth=Math.max(0.6,bs*0.05); ctx.strokeRect(bx-bw*0.5,by-bh*0.5,bw,bh);
+  var bw=Math.max(14,bs*3.4), bh=Math.max(7,bs*1.15);
+  ctx.fillStyle='#0d3f86'; ctx.fillRect(bx-bw*0.5,by-bh*0.5,bw,bh);
+  ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineWidth=Math.max(0.8,bs*0.07); ctx.strokeRect(bx-bw*0.5,by-bh*0.5,bw,bh);
   if(bw>34){
-    ctx.fillStyle='#ffeecb'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#ffffff'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.font='bold '+Math.max(7,bh*0.55)+'px "Segoe UI",Tahoma,sans-serif';
     ctx.fillText(st.n,bx,by+bh*0.02);
   }
@@ -1320,7 +1320,7 @@ function drawCatenary(){
 }
 
 function drawOverpass(){
-  var step=2.7, k0=Math.floor(S.dist/step), k1=Math.floor((S.dist+0.5)/step);
+  var step=17.0, k0=Math.floor(S.dist/step), k1=Math.floor((S.dist+0.5)/step);
   for(var k=k0;k<=k1;k++){
     var km=k*step+1.2;
     var d=(km-S.dist)*1000;
