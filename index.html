@@ -1058,9 +1058,9 @@ function drawTownDay(){
 
 function drawLocoNose(){
   var cx=W*0.5;
-  var sillY=H*0.795;              /* near edge of the engine hood = window sill */
-  var farY=HZ+H*0.05;             /* far end of the hood, just under the horizon */
-  var halfFar=W*0.150, halfNear=W*0.62;
+  var sillY=H*0.885;              /* near edge of the engine hood = window sill */
+  var farY=HZ+H*0.205;            /* far end of the hood */
+  var halfFar=W*0.105, halfNear=W*0.56;
   /* ---- engine hood top surface ---- */
   var g=ctx.createLinearGradient(cx-halfNear,farY,cx+halfNear,sillY);
   g.addColorStop(0,'#8d2a25'); g.addColorStop(0.45,'#b03a31'); g.addColorStop(1,'#7a2220');
@@ -1091,14 +1091,14 @@ function drawLocoNose(){
   ctx.strokeStyle='rgba(255,190,160,.35)'; ctx.lineWidth=Math.max(1,W*0.005);
   ctx.beginPath(); ctx.moveTo(cx-chNear*0.92,sillY); ctx.lineTo(cx-chFar,farY); ctx.stroke();
   /* exhaust stack near the far end of the hood */
-  var sy=farY+(sillY-farY)*0.20, sw=W*0.030;
+  var sy=farY+(sillY-farY)*0.13, sw=W*0.036;
   ctx.fillStyle='#2a1a18';
   ctx.fillRect(cx-sw*0.5,sy-sw*1.25,sw,sw*1.25);
   ctx.fillStyle='#4a2a24';
   ctx.fillRect(cx-sw*0.62,sy-sw*1.42,sw*1.24,sw*0.24);
   S.smokeX=cx; S.smokeY=sy-sw*1.5;
   /* marker lamps at the far corners of the hood */
-  var lw=Math.max(3,W*0.020);
+  var lw=Math.max(3,W*0.024);
   for(var s2=-1;s2<=1;s2+=2){
     var lx=cx+s2*halfFar*0.80, ly=farY+H*0.004;
     var lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lw*3);
@@ -1113,12 +1113,15 @@ function drawLocoNose(){
   ctx.fillStyle=dg; ctx.fillRect(0,sillY,W,H-sillY);
   ctx.fillStyle='rgba(238,232,214,.90)'; ctx.fillRect(0,sillY-W*0.006,W,Math.max(2,W*0.010));
   /* side window pillars */
-  ctx.fillStyle='#161010';
-  ctx.fillRect(0,H*0.10,W*0.045,H*0.70);
-  ctx.fillRect(W-W*0.045,H*0.10,W*0.045,H*0.70);
-  ctx.strokeStyle='rgba(200,190,170,.18)'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.moveTo(W*0.045,H*0.10); ctx.lineTo(W*0.045,sillY); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W-W*0.045,H*0.10); ctx.lineTo(W-W*0.045,sillY); ctx.stroke();
+  var pg=ctx.createLinearGradient(0,0,W*0.036,0);
+  pg.addColorStop(0,'rgba(20,14,12,.96)'); pg.addColorStop(1,'rgba(56,40,34,.92)');
+  ctx.fillStyle=pg; ctx.fillRect(0,H*0.06,W*0.036,sillY-H*0.06);
+  var pg2=ctx.createLinearGradient(W-W*0.036,0,W,0);
+  pg2.addColorStop(0,'rgba(56,40,34,.92)'); pg2.addColorStop(1,'rgba(20,14,12,.96)');
+  ctx.fillStyle=pg2; ctx.fillRect(W-W*0.036,H*0.06,W*0.036,sillY-H*0.06);
+  ctx.strokeStyle='rgba(220,205,180,.28)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(W*0.036,H*0.06); ctx.lineTo(W*0.036,sillY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W-W*0.036,H*0.06); ctx.lineTo(W-W*0.036,sillY); ctx.stroke();
   /* two dashboard dials on the sill */
   for(var q=0;q<2;q++){
     var dx=cx+(q?1:-1)*W*0.22, dy=sillY+H*0.022, dr=Math.max(4,W*0.018);
