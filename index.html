@@ -23,6 +23,10 @@ canvas{display:block;width:100%;height:100%}
 .card .k{font-size:8.5px;letter-spacing:.4px;color:#7fa4cc;font-weight:700}
 .card .v{font-size:15px;font-weight:900;color:#eaf3ff;font-variant-numeric:tabular-nums;line-height:1.1}
 .card .v i{font-style:normal;font-size:9px;color:#8fb6dd;font-weight:700}
+.fuel{width:44px;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+.fuel i{display:block;height:100%;background:linear-gradient(90deg,#63d06a,#b7e86a);transition:width .3s}
+#mini{position:absolute;left:10px;bottom:calc(124px + env(safe-area-inset-bottom));width:62px;height:62px;
+  border-radius:50%;border:1px solid rgba(120,180,255,.28);background:rgba(6,10,18,.8);pointer-events:none}
 #name{display:flex;align-items:center;gap:7px}
 #name .logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(160deg,#ffcf6b,#d98a1c);
   display:flex;align-items:center;justify-content:center;font-size:12px;color:#2a1a05;font-weight:900}
@@ -132,6 +136,8 @@ h1{font-size:clamp(26px,8.4vw,42px);font-weight:900;letter-spacing:.5px;
       <div class="card"><div class="k">ركاب</div><div class="v" id="pax">0</div></div>
       <div class="card"><div class="k">نقاط</div><div class="v" id="score">0</div></div>
       <div class="card"><div class="k">قلوب</div><div class="v" id="hearts" style="color:#ff6b6b">♥♥♥</div></div>
+      <div class="card"><div class="k">المسافة</div><div class="v" id="dist">0<i> كم</i></div></div>
+      <div class="card"><div class="k">وقود</div><div class="fuel"><i id="fuelbar" style="width:100%"></i></div></div>
     </div>
   </div>
 
@@ -142,6 +148,7 @@ h1{font-size:clamp(26px,8.4vw,42px);font-weight:900;letter-spacing:.5px;
   <div id="toast"><div class="t1"></div><div class="t2"></div></div>
 
   <button id="mute" title="الصوت">🔊</button>
+  <canvas id="mini" width="124" height="124"></canvas>
 
   <div id="dash">
     <div class="panel" id="speedo">
@@ -264,7 +271,7 @@ function sndBoard(){ if(!AC||muted)return; tone(660,0.12,'triangle',0.08); setTi
 var TOTAL=219;
 var STATIONS=[{km:0,n:'القاهرة'},{km:95,n:'طنطا'},{km:130,n:'المحلة'},{km:219,n:'إسكندرية'}];
 var S={
-  mode:'menu', dist:0, speed:0, brake:false, throttle:false, max:100, view:'chase', score:0, hearts:3, riders:0, safe:0,
+  mode:'menu', dist:0, speed:0, brake:false, throttle:false, max:100, view:'chase', fuel:100, score:0, hearts:3, riders:0, safe:0,
   t:0, shake:0, boardT:0, boardSt:null, warnT:0, muted:false, missed:0
 };
 var props=[], obstacles=[], particles=[], puffs=[], nextPropKm=0, nextObKm=0.30, propSeed=1;
@@ -361,6 +368,8 @@ function update(dt){
     var acc = S.brake ? -14.0 : (S.throttle ? 9.0 : -2.2);
     S.speed = clamp(S.speed + acc*dt, 0, S.max);
     S.dist += (S.speed/3.6)*dt/1000;
+    if(S.throttle) S.fuel=Math.max(0,S.fuel-2.4*dt);
+    if(S.fuel<=0) S.throttle=false;
     ensureProps(); maybeSpawn();
 
     /* stations */
@@ -378,7 +387,7 @@ function update(dt){
     if(S.boardT>0){
       S.boardT-=dt;
       if(S.boardT<=0 && S.boardSt){
-        S.riders+=S.boardSt.riders; S.score+=S.boardSt.riders*15; S.boardSt.boarded=true;
+        S.riders+=S.boardSt.riders; S.score+=S.boardSt.riders*15; S.boardSt.boarded=true; S.fuel=Math.min(100,S.fuel+38);
         toast('+'+S.boardSt.riders+' ركاب','محطة '+S.boardSt.n+' — '+S.boardSt.riders*15+' نقطة',2200);
         sndDing(); S.boardSt=null;
       }
@@ -461,7 +470,7 @@ function endGame(win){
 }
 
 function reset(){
-  S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.throttle=false; S.score=0; S.hearts=3; S.riders=0;
+  S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.throttle=false; S.fuel=100; S.score=0; S.hearts=3; S.riders=0;
   S.safe=0; S.shake=0; S.boardT=0; S.boardSt=null; S.missed=0; S.t=0; S.toastUntil=0;
   props=[]; obstacles=[]; particles=[]; puffs=[]; nextPropKm=0; nextObKm=0.30; propSeed=1;
   others=[{km:0.55,xc:-9.6,v:-16},{km:0.95,xc:9.6,v:26}];
@@ -877,9 +886,9 @@ function drawVehicle(d1, d2, kind, xc){
   var nearT=[px(xc-w,d1),py(d1,h)], nearTR=[px(xc+w,d1),py(d1,h)];
   var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
   var farT=[px(xc-w,d2),py(d2,h)], farTR=[px(xc+w,d2),py(d2,h)];
-  var bodyTop = kind==='loco' ? 'rgba(150,42,40,1)' : 'rgba(52,40,36,1)';
-  var bodySide= kind==='loco' ? 'rgba(96,26,26,1)' : 'rgba(30,24,22,1)';
-  var bodyRear= kind==='loco' ? 'rgba(176,52,46,1)' : 'rgba(60,46,40,1)';
+  var bodyTop = kind==='loco' ? 'rgba(178,44,38,1)' : 'rgba(122,32,30,1)';
+  var bodySide= kind==='loco' ? 'rgba(150,38,34,1)' : 'rgba(96,26,26,1)';
+  var bodyRear= kind==='loco' ? 'rgba(190,52,44,1)' : 'rgba(110,30,28,1)';
   /* right side */
   ctx.beginPath();
   ctx.moveTo(nearR[0],nearR[1]); ctx.lineTo(farR[0],farR[1]);
@@ -895,6 +904,16 @@ function drawVehicle(d1, d2, kind, xc){
   ctx.moveTo(near[0],near[1]); ctx.lineTo(nearR[0],nearR[1]);
   ctx.lineTo(nearTR[0],nearTR[1]); ctx.lineTo(nearT[0],nearT[1]); ctx.closePath();
   ctx.fillStyle=bodyRear; ctx.fill();
+  /* grey lower band + ENR badge */
+  var by0=py(d1,h*0.18), by1=py(d1,h*0.42), by2=py(d2,h*0.42), by3=py(d2,h*0.18);
+  ctx.beginPath(); ctx.moveTo(nearR[0],by0); ctx.lineTo(farR[0],by1); ctx.lineTo(farR[0],by2); ctx.lineTo(nearR[0],by3); ctx.closePath();
+  ctx.fillStyle='rgba(206,206,204,.92)'; ctx.fill();
+  if(kind==='loco'){
+    var bd=px(xc+w+0.02,d1+(d2-d1)*0.55), bdy=py(d1+(d2-d1)*0.55,h*0.42), br=Math.max(2,sc(d1+(d2-d1)*0.55)*0.55);
+    ctx.fillStyle='rgba(245,245,240,.95)'; ctx.beginPath(); ctx.arc(bd,bdy,br,0,6.284); ctx.fill();
+    ctx.strokeStyle='rgba(150,38,34,.9)'; ctx.lineWidth=Math.max(0.5,br*0.18);
+    ctx.beginPath(); ctx.arc(bd,bdy,br*0.78,0,6.284); ctx.stroke();
+  }
   /* windows on the side */
   var steps=4;
   for(i=0;i<steps;i++){
@@ -1107,6 +1126,70 @@ function drawCrossings(){
   }
 }
 
+
+/* ---------- catenary + overpass ---------- */
+function drawCatenary(){
+  var step=0.06, k0=Math.ceil((S.dist+0.004)/step), k1=Math.floor((S.dist+0.22)/step);
+  for(var k=k0;k<=k1;k++){
+    var km=k*step, d=(km-S.dist)*1000;
+    if(d<2||d>240) continue;
+    var s=sc(d), x=px(4.3,d), y=py(d,0), hgt=s*7.2;
+    if(hgt<2) continue;
+    ctx.strokeStyle=DAY?'rgba(96,98,104,.9)':'rgba(24,26,32,.95)';
+    ctx.lineWidth=Math.max(0.7,s*0.13);
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-hgt); ctx.stroke();
+    /* lattice */
+    ctx.lineWidth=Math.max(0.4,s*0.05);
+    for(var q=0;q<5;q++){
+      var yy=y-hgt*(q/5);
+      ctx.beginPath(); ctx.moveTo(x-s*0.22,yy); ctx.lineTo(x+s*0.22,yy-hgt*0.10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x+s*0.22,yy); ctx.lineTo(x-s*0.22,yy-hgt*0.10); ctx.stroke();
+    }
+    /* cantilever arm over the track */
+    ctx.lineWidth=Math.max(0.7,s*0.10);
+    ctx.beginPath(); ctx.moveTo(x,y-hgt); ctx.lineTo(px(0,d),py(d,5.6)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x,y-hgt*0.82); ctx.lineTo(px(0.9,d),py(d,5.0)); ctx.stroke();
+    /* wire (converges to the vanishing point) */
+    ctx.strokeStyle=DAY?'rgba(70,72,78,.55)':'rgba(150,160,180,.35)';
+    ctx.lineWidth=Math.max(0.4,s*0.03);
+    ctx.beginPath(); ctx.moveTo(px(0,d),py(d,5.6)); ctx.lineTo(px(0,d+55),py(d+55,5.6)); ctx.stroke();
+  }
+}
+
+function drawOverpass(){
+  var step=2.7, k0=Math.floor(S.dist/step), k1=Math.floor((S.dist+0.5)/step);
+  for(var k=k0;k<=k1;k++){
+    var km=k*step+1.2;
+    var d=(km-S.dist)*1000;
+    if(d<-30||d>480) continue;
+    var d1=Math.max(1.5,d), d2=d1+11;
+    var yTop=py(d1,7.4), yBot=py(d1,6.1), yTop2=py(d2,7.4), yBot2=py(d2,6.1);
+    /* deck */
+    ctx.beginPath();
+    ctx.moveTo(px(-45,d1),yTop); ctx.lineTo(px(45,d1),yTop);
+    ctx.lineTo(px(45,d2),yTop2); ctx.lineTo(px(-45,d2),yTop2); ctx.closePath();
+    ctx.fillStyle=DAY?'rgba(176,170,158,.95)':'rgba(30,32,40,.98)'; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(px(-45,d1),yBot); ctx.lineTo(px(45,d1),yBot);
+    ctx.lineTo(px(45,d1),yTop); ctx.lineTo(px(-45,d1),yTop); ctx.closePath();
+    ctx.fillStyle=DAY?'rgba(138,132,122,.95)':'rgba(20,22,28,.98)'; ctx.fill();
+    /* parapet + pillars */
+    ctx.beginPath();
+    ctx.moveTo(px(-45,d2),yTop2-sH()); ctx.lineTo(px(45,d2),yTop2-sH());
+    ctx.lineTo(px(45,d2),yTop2); ctx.lineTo(px(-45,d2),yTop2); ctx.closePath();
+    ctx.fillStyle=DAY?'rgba(196,190,176,.95)':'rgba(40,42,50,.98)'; ctx.fill();
+    for(var sgn=-1;sgn<=1;sgn+=2){
+      var pxp=px(sgn*13,d1+2), pyp=py(d1+2,0), pw=Math.max(2,sc(d1+2)*1.1);
+      ctx.fillStyle=DAY?'rgba(150,144,132,.95)':'rgba(26,28,34,.98)';
+      ctx.fillRect(pxp-pw*0.5,py(d1+2,6.1),pw,py(d1+2,0)-py(d1+2,6.1));
+    }
+    /* soft shadow under the deck */
+    ctx.fillStyle='rgba(0,0,0,.22)';
+    ctx.fillRect(0,py(d1,0)-2,W,3);
+  }
+}
+function sH(){ return H*0.012; }
+
 /* ---------- frame ---------- */
 var last=0;
 function frame(ts){
@@ -1118,8 +1201,8 @@ function frame(ts){
 
   ctx.save();
   if(S.shake>0) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake);
-  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawCrossings();
-  if(DAY){ drawProps(); drawOthers(); drawLocoNose(); }
+  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawCatenary(); drawCrossings();
+  if(DAY){ drawProps(); drawOthers(); drawOverpass(); drawLocoNose(); }
   else { drawHeadlightBeam(); drawProps(); drawOthers(); drawTrain(); }
   drawPuffs(); drawParticles();
   ctx.restore();
@@ -1131,6 +1214,25 @@ var hudCache={};
 function setTxt(id,v){ if(hudCache[id]!==v){ hudCache[id]=v; var e=document.getElementById(id); if(e) e.textContent=v; } }
 function hud(){
   setTxt('score',String(S.score));
+  setTxt('dist',String(Math.round(S.dist)));
+  var fb=document.getElementById('fuelbar');
+  if(fb){ var fw=clamp(S.fuel,0,100).toFixed(0)+'%'; if(hudCache.fw!==fw){ hudCache.fw=fw; fb.style.width=fw; } }
+  var mc=document.getElementById('mini');
+  if(mc){
+    var g2=mc.getContext('2d'), mw=mc.width, mh=mc.height;
+    g2.clearRect(0,0,mw,mh);
+    g2.strokeStyle='rgba(120,180,255,.35)'; g2.lineWidth=2;
+    g2.beginPath(); g2.moveTo(mw*0.5,mh*0.14); g2.lineTo(mw*0.5,mh*0.86); g2.stroke();
+    for(var si=0;si<STATIONS.length;si++){
+      var yy=mh*(0.86-0.72*(STATIONS[si].km/TOTAL));
+      g2.fillStyle=STATIONS[si].done?'rgba(120,200,255,.9)':'rgba(255,220,150,.9)';
+      g2.beginPath(); g2.arc(mw*0.5,yy,2.6,0,6.284); g2.fill();
+    }
+    var ty=mh*(0.86-0.72*clamp(S.dist/TOTAL,0,1));
+    g2.fillStyle='#fff'; g2.beginPath(); g2.arc(mw*0.5,ty,4.2,0,6.284); g2.fill();
+    g2.strokeStyle='rgba(255,255,255,.5)'; g2.lineWidth=1.4;
+    g2.beginPath(); g2.arc(mw*0.5,ty,7,0,6.284); g2.stroke();
+  }
   setTxt('kmh',String(Math.round(S.speed)));
   setTxt('pax',String(S.riders));
   var bar=document.querySelector('#prog .track i');
