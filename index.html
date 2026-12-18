@@ -548,16 +548,20 @@ function drawTrack(){
     var y0=py(d), y1=py(d+0.24);
     var xl=px(-1.28,d), xr=px(1.28,d);
     var xl2=px(-1.28,d+0.24), xr2=px(1.28,d+0.24);
-    ctx.fillStyle='rgba(48,36,27,'+(0.30+0.62*a).toFixed(3)+')';
+    ctx.fillStyle='rgba(92,74,58,'+(0.34+0.46*a).toFixed(3)+')';
     ctx.beginPath(); ctx.moveTo(xl,y0); ctx.lineTo(xr,y0); ctx.lineTo(xr2,y1); ctx.lineTo(xl2,y1); ctx.closePath(); ctx.fill();
+    if(d<26){
+      ctx.strokeStyle='rgba(206,182,150,'+(0.10+0.22*a).toFixed(3)+')'; ctx.lineWidth=Math.max(0.6,sc(d)*0.02);
+      ctx.beginPath(); ctx.moveTo(xl,y0); ctx.lineTo(xr,y0); ctx.stroke();
+    }
   }
   /* gravel texture */
-  for(i=0;i<260;i++){
+  for(i=0;i<300;i++){
     var h1=hash(i*2.71), h2=hash(i*6.13), h3=hash(i*8.37);
-    d=1.8+Math.pow(h1,1.7)*46;
-    var gx=px((h2-0.5)*7.4,d), gy=py(d);
-    var r=Math.max(0.6, sc(d)*0.055*(0.5+h3));
-    ctx.fillStyle=(h3>0.5?'rgba(216,198,170,':'rgba(64,54,44,')+((0.10+0.26*h3)*(1-d/52)).toFixed(3)+')';
+    d=1.8+Math.pow(h1,1.6)*40;
+    var gx=px((h2-0.5)*7.2,d), gy=py(d);
+    var r=Math.min(1.7, Math.max(0.45, sc(d)*0.022*(0.6+h3)));
+    ctx.fillStyle=(h3>0.55?'rgba(214,196,168,':'rgba(58,48,40,')+((0.06+0.13*h3)*(1-d/44)).toFixed(3)+')';
     ctx.beginPath(); ctx.arc(gx,gy,r,0,6.284); ctx.fill();
   }
 
@@ -584,6 +588,16 @@ function drawTrack(){
     sg2.addColorStop(1,'rgba(255,232,190,.05)');
     ctx.fillStyle=sg2; ctx.fill();
   }
+}
+
+function drawHeadlightPool(){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  var cx=W*0.5, cy=H*0.86;
+  var g=ctx.createRadialGradient(cx,cy,0,cx,cy,W*0.55);
+  g.addColorStop(0,'rgba(255,224,168,.22)'); g.addColorStop(0.45,'rgba(255,206,140,.09)');
+  g.addColorStop(1,'rgba(255,190,120,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,W*0.55,H*0.20,0,0,6.284); ctx.fill();
+  ctx.restore();
 }
 
 /* ---------- props ---------- */
@@ -901,10 +915,8 @@ function drawLoco(){
   ctx.lineTo(cx+bw*0.5,base-H*0.028);
   ctx.closePath(); ctx.fill();
   var dr=Math.min(bw*0.20,H*0.055);
-  ctx.strokeStyle='rgba(255,186,110,.30)'; ctx.lineWidth=Math.max(1.2,H*0.0035);
+  ctx.strokeStyle='rgba(255,186,110,.13)'; ctx.lineWidth=Math.max(1,H*0.0025);
   ctx.beginPath(); ctx.arc(cx,base-bh*0.62,dr,0,6.284); ctx.stroke();
-  ctx.strokeStyle='rgba(255,186,110,.16)'; ctx.lineWidth=Math.max(1,H*0.002);
-  ctx.beginPath(); ctx.arc(cx,base-bh*0.62,dr*0.72,0,6.284); ctx.stroke();
   ctx.strokeStyle='rgba(255,198,124,.50)'; ctx.lineWidth=Math.max(1.2,H*0.0035);
   ctx.beginPath();
   ctx.moveTo(cx-bw*0.45,base-bh*0.90);
@@ -940,7 +952,7 @@ function frame(ts){
 
   ctx.save();
   if(S.shake>0){ ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake); }
-  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawProps();
+  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawHeadlightPool(); drawProps();
   drawLoco(); drawPuffs(); drawParticles();
   /* speed streaks */
   if(S.mode==='play'&&S.speed>55){
