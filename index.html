@@ -919,7 +919,7 @@ function trainScale(d){ return FOC/d * (1 + (d/70)*0.9); }
 function drawVehicle(d1, d2, kind, xc){
   xc=xc||0;
   var boost=1+(d1/70);
-  var w=1.5*boost, h=3.3*(1+d1/46), i;
+  var w=1.5*boost, h=3.3*(1+d1/46)*(kind==='loco'?1.22:1), i;
   var near=[px(xc-w,d1),py(d1,0)], nearR=[px(xc+w,d1),py(d1,0)];
   var nearT=[px(xc-w,d1),py(d1,h)], nearTR=[px(xc+w,d1),py(d1,h)];
   var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
@@ -989,15 +989,15 @@ function drawVehicle(d1, d2, kind, xc){
 
 function drawTrain(){
   /* far to near: loco, then wagons toward the camera */
-  var locoTop = drawVehicle(64,80,'loco');
+  var locoTop = drawVehicle(52,66,'loco');
   /* headlight on the loco front */
-  var hx=px(0,80), hy=py(80,1.1), hr=Math.max(3,sc(80)*0.35);
+  var hx=px(0,66), hy=py(66,1.1), hr=Math.max(3,sc(66)*0.35);
   var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*7);
   hg.addColorStop(0,'rgba(255,248,214,.95)'); hg.addColorStop(0.2,'rgba(255,226,150,.55)');
   hg.addColorStop(1,'rgba(255,206,120,0)');
   ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*7,0,6.284); ctx.fill();
   /* chimney + smoke anchor on the loco */
-  var chx=px(0,72), chy=py(72,3.5), chw=Math.max(2,sc(72)*0.35);
+  var chx=px(0,60), chy=py(60,3.9), chw=Math.max(2,sc(60)*0.35);
   ctx.fillStyle='rgba(20,16,16,1)';
   ctx.fillRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
   ctx.strokeStyle='rgba(255,190,120,.4)'; ctx.lineWidth=Math.max(0.6,chw*0.18);
@@ -1057,30 +1057,75 @@ function drawTownDay(){
 }
 
 function drawLocoNose(){
-  var cx=W*0.5, base=H;
-  var bw=W*0.62, bh=H*0.062;
-  var g=ctx.createLinearGradient(0,base-bh*1.4,0,base);
-  g.addColorStop(0,'#7a2320'); g.addColorStop(0.4,'#5a1a18'); g.addColorStop(1,'#2a0f0e');
-  ctx.fillStyle=g;
+  var cx=W*0.5;
+  var sillY=H*0.795;              /* near edge of the engine hood = window sill */
+  var farY=HZ+H*0.05;             /* far end of the hood, just under the horizon */
+  var halfFar=W*0.150, halfNear=W*0.62;
+  /* ---- engine hood top surface ---- */
+  var g=ctx.createLinearGradient(cx-halfNear,farY,cx+halfNear,sillY);
+  g.addColorStop(0,'#8d2a25'); g.addColorStop(0.45,'#b03a31'); g.addColorStop(1,'#7a2220');
   ctx.beginPath();
-  ctx.moveTo(cx-bw*0.52,base);
-  ctx.lineTo(cx-bw*0.48,base-bh*0.95);
-  ctx.quadraticCurveTo(cx,base-bh*1.35,cx+bw*0.48,base-bh*0.95);
-  ctx.lineTo(cx+bw*0.52,base);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle='rgba(246,240,226,.85)';
-  ctx.fillRect(cx-bw*0.47,base-bh*0.70,bw*0.94,Math.max(2,bh*0.16));
-  var lamps=[[-bw*0.30,0.60],[bw*0.30,0.60]];
-  for(var i=0;i<lamps.length;i++){
-    var lx=cx+lamps[i][0], ly=base-bh*lamps[i][1], lr=Math.max(4,H*0.011);
-    var lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lr*3.4);
-    lg.addColorStop(0,'rgba(255,250,220,.9)'); lg.addColorStop(1,'rgba(255,240,190,0)');
-    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,lr*3.4,0,6.284); ctx.fill();
-    ctx.fillStyle='#fffbe6'; ctx.beginPath(); ctx.arc(lx,ly,lr*0.5,0,6.284); ctx.fill();
+  ctx.moveTo(cx-halfNear,sillY); ctx.lineTo(cx-halfFar,farY);
+  ctx.lineTo(cx+halfFar,farY); ctx.lineTo(cx+halfNear,sillY); ctx.closePath();
+  ctx.fillStyle=g; ctx.fill();
+  /* panel seams converging to the vanishing point */
+  ctx.strokeStyle='rgba(58,14,12,.55)'; ctx.lineWidth=Math.max(1,W*0.004);
+  for(var k=1;k<=3;k++){
+    var t=k/4;
+    var yb=sillY+(farY-sillY)*t, hb=halfNear+(halfFar-halfNear)*t;
+    ctx.beginPath(); ctx.moveTo(cx-hb,yb); ctx.lineTo(cx+hb,yb); ctx.stroke();
   }
-  ctx.fillStyle='#15100f';
-  ctx.beginPath(); ctx.arc(cx-bw*0.42,base-bh*0.24,Math.max(4,H*0.013),0,6.284); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx+bw*0.42,base-bh*0.24,Math.max(4,H*0.013),0,6.284); ctx.fill();
+  /* cream stripe down each edge of the hood */
+  ctx.strokeStyle='rgba(244,238,222,.92)'; ctx.lineWidth=Math.max(2,W*0.012);
+  ctx.beginPath(); ctx.moveTo(cx-halfNear*0.96,sillY); ctx.lineTo(cx-halfFar*0.99,farY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+halfNear*0.96,sillY); ctx.lineTo(cx+halfFar*0.99,farY); ctx.stroke();
+  /* raised centre housing (the long bonnet) */
+  var chFar=halfFar*0.46, chNear=halfNear*0.42;
+  var hg=ctx.createLinearGradient(cx-chNear,0,cx+chNear,0);
+  hg.addColorStop(0,'#6d1f1c'); hg.addColorStop(0.35,'#9c312b'); hg.addColorStop(1,'#5e1a18');
+  ctx.beginPath();
+  ctx.moveTo(cx-chNear,sillY); ctx.lineTo(cx-chFar,farY);
+  ctx.lineTo(cx+chFar,farY); ctx.lineTo(cx+chNear,sillY); ctx.closePath();
+  ctx.fillStyle=hg; ctx.fill();
+  /* top highlight on the housing */
+  ctx.strokeStyle='rgba(255,190,160,.35)'; ctx.lineWidth=Math.max(1,W*0.005);
+  ctx.beginPath(); ctx.moveTo(cx-chNear*0.92,sillY); ctx.lineTo(cx-chFar,farY); ctx.stroke();
+  /* exhaust stack near the far end of the hood */
+  var sy=farY+(sillY-farY)*0.20, sw=W*0.030;
+  ctx.fillStyle='#2a1a18';
+  ctx.fillRect(cx-sw*0.5,sy-sw*1.25,sw,sw*1.25);
+  ctx.fillStyle='#4a2a24';
+  ctx.fillRect(cx-sw*0.62,sy-sw*1.42,sw*1.24,sw*0.24);
+  S.smokeX=cx; S.smokeY=sy-sw*1.5;
+  /* marker lamps at the far corners of the hood */
+  var lw=Math.max(3,W*0.020);
+  for(var s2=-1;s2<=1;s2+=2){
+    var lx=cx+s2*halfFar*0.80, ly=farY+H*0.004;
+    var lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lw*3);
+    lg.addColorStop(0,'rgba(255,250,215,.95)'); lg.addColorStop(0.35,'rgba(255,226,150,.5)');
+    lg.addColorStop(1,'rgba(255,206,120,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,lw*3,0,6.284); ctx.fill();
+    ctx.fillStyle='#fffbe6'; ctx.beginPath(); ctx.arc(lx,ly,lw*0.42,0,6.284); ctx.fill();
+  }
+  /* ---- cab: window sill + dashboard ---- */
+  var dg=ctx.createLinearGradient(0,sillY,0,H);
+  dg.addColorStop(0,'#2b1f1c'); dg.addColorStop(0.25,'#1d1513'); dg.addColorStop(1,'#0e0b0a');
+  ctx.fillStyle=dg; ctx.fillRect(0,sillY,W,H-sillY);
+  ctx.fillStyle='rgba(238,232,214,.90)'; ctx.fillRect(0,sillY-W*0.006,W,Math.max(2,W*0.010));
+  /* side window pillars */
+  ctx.fillStyle='#161010';
+  ctx.fillRect(0,H*0.10,W*0.045,H*0.70);
+  ctx.fillRect(W-W*0.045,H*0.10,W*0.045,H*0.70);
+  ctx.strokeStyle='rgba(200,190,170,.18)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(W*0.045,H*0.10); ctx.lineTo(W*0.045,sillY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W-W*0.045,H*0.10); ctx.lineTo(W-W*0.045,sillY); ctx.stroke();
+  /* two dashboard dials on the sill */
+  for(var q=0;q<2;q++){
+    var dx=cx+(q?1:-1)*W*0.22, dy=sillY+H*0.022, dr=Math.max(4,W*0.018);
+    ctx.fillStyle='#0a0808'; ctx.beginPath(); ctx.arc(dx,dy,dr,0,6.284); ctx.fill();
+    ctx.strokeStyle='rgba(220,210,190,.35)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(dx,dy,dr*0.8,0,6.284); ctx.stroke();
+  }
 }
 
 
