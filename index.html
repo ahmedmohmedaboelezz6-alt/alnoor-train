@@ -825,7 +825,7 @@ function drawProps(){
   for(i=0;i<STATIONS.length;i++){
     var st=STATIONS[i], sd=(st.km-S.dist)*1000;
     if(sd<-30||sd>320) continue;
-    list.push({d:Math.max(0.8,sd),st:st,sd:sd});
+    list.push({d:Math.max(0.8,sd-95),st:st,sd:sd});
   }
   list.sort(function(a,b){return b.d-a.d;});
   for(i=0;i<list.length;i++){
