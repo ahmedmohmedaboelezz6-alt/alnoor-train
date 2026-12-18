@@ -25,7 +25,7 @@ canvas{display:block;width:100%;height:100%}
 .card .v i{font-style:normal;font-size:9px;color:#8fb6dd;font-weight:700}
 .fuel{width:34px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
 .fuel i{display:block;height:100%;background:linear-gradient(90deg,#63d06a,#b7e86a);transition:width .3s}
-#mini{position:absolute;left:10px;bottom:calc(124px + env(safe-area-inset-bottom));width:62px;height:62px;
+#mini{position:absolute;left:10px;bottom:calc(124px + env(safe-area-inset-bottom));width:76px;height:76px;
   border-radius:50%;border:1px solid rgba(120,180,255,.28);background:rgba(6,10,18,.8);pointer-events:none}
 #name{display:flex;align-items:center;gap:7px}
 #name .logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(160deg,#ffcf6b,#d98a1c);
@@ -148,7 +148,7 @@ h1{font-size:clamp(26px,8.4vw,42px);font-weight:900;letter-spacing:.5px;
   <div id="toast"><div class="t1"></div><div class="t2"></div></div>
 
   <button id="mute" title="الصوت">🔊</button>
-  <canvas id="mini" width="124" height="124"></canvas>
+  <canvas id="mini" width="152" height="152"></canvas>
 
   <div id="dash">
     <div class="panel" id="speedo">
@@ -925,7 +925,7 @@ function drawVehicle(d1, d2, kind, xc, scl){
   var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
   var farT=[px(xc-w,d2),py(d2,h)], farTR=[px(xc+w,d2),py(d2,h)];
   var bodyTop = kind==='loco' ? 'rgba(206,46,36,1)' : 'rgba(122,32,30,1)';
-  var bodySide= kind==='loco' ? 'rgba(186,42,34,1)' : 'rgba(238,230,210,1)';
+  var bodySide= kind==='loco' ? 'rgba(186,42,34,1)' : (DAY?'rgba(238,230,210,1)':'rgba(178,170,152,1)');
   var bodyRear= kind==='loco' ? 'rgba(224,64,48,1)' : 'rgba(184,48,40,1)';
   /* right side */
   ctx.beginPath();
@@ -936,7 +936,7 @@ function drawVehicle(d1, d2, kind, xc, scl){
   ctx.beginPath();
   ctx.moveTo(nearT[0],nearT[1]); ctx.lineTo(nearTR[0],nearTR[1]);
   ctx.lineTo(farTR[0],farTR[1]); ctx.lineTo(farT[0],farT[1]); ctx.closePath();
-  ctx.fillStyle=kind==='loco'?'rgba(34,30,30,1)':'rgba(168,168,166,1)'; ctx.fill();
+  ctx.fillStyle=kind==='loco'?'rgba(34,30,30,1)':(DAY?'rgba(168,168,166,1)':'rgba(104,104,108,1)'); ctx.fill();
   /* rear face */
   ctx.beginPath();
   ctx.moveTo(near[0],near[1]); ctx.lineTo(nearR[0],nearR[1]);
@@ -988,27 +988,39 @@ function drawVehicle(d1, d2, kind, xc, scl){
 }
 
 function drawTrain(){
-  /* far to near: loco, then wagons toward the camera */
-  var locoTop = drawVehicle(62,76,'loco',0,1.20);
-  /* headlight on the loco front */
-  var hx=px(0,76), hy=py(76,1.4), hr=Math.max(3,sc(76)*0.35);
-  var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*5);
-  hg.addColorStop(0,'rgba(255,248,214,.95)'); hg.addColorStop(0.18,'rgba(255,226,150,.45)');
+  /* far to near: two dark carriages, then the loco nearest so the eye lands on it */
+  drawVehicle(88,98,'wagon');
+  drawVehicle(56,66,'wagon');
+  /* headlight beam reaching forward from the loco front */
+  var ax=px(0,48), ay=py(48,1.7);
+  var byy=py(400,1.7), bl=px(-9,400), br=px(9,400);
+  var bg=ctx.createLinearGradient(0,byy,0,ay);
+  bg.addColorStop(0,'rgba(255,240,190,0)'); bg.addColorStop(0.55,'rgba(255,236,176,.10)');
+  bg.addColorStop(1,'rgba(255,238,180,.34)');
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bl,byy); ctx.lineTo(br,byy); ctx.closePath(); ctx.fill();
+  var locoTop = drawVehicle(34,48,'loco',0,1.18);
+  /* lamp cluster on the loco front */
+  var hx=px(0,48), hy=py(48,1.9), hr=Math.max(3,sc(48)*0.30);
+  var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*6);
+  hg.addColorStop(0,'rgba(255,250,220,.98)'); hg.addColorStop(0.16,'rgba(255,232,160,.55)');
   hg.addColorStop(1,'rgba(255,206,120,0)');
-  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*5,0,6.284); ctx.fill();
-  /* chimney + smoke anchor on the loco */
-  var chx=px(0,68), chy=py(68,4.4), chw=Math.max(2,sc(68)*0.35);
-  ctx.fillStyle='rgba(20,16,16,1)';
-  ctx.fillRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
-  ctx.strokeStyle='rgba(255,190,120,.4)'; ctx.lineWidth=Math.max(0.6,chw*0.18);
-  ctx.strokeRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
-  drawVehicle(46,56,'wagon');
-  drawVehicle(34,44,'wagon');
-  var last=drawVehicle(22,32,'wagon');
-  /* tail lamps on the nearest wagon */
-  var tl=px(0,22), ty=py(22,1.5), tr=Math.max(2,sc(22)*0.14);
+  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*6,0,6.284); ctx.fill();
+  /* lit cab windows on the loco */
+  var cw=sc(42)*0.30, cy=py(42,2.5), cx0=px(-0.55,42), cx1=px(0.55,42);
+  ctx.fillStyle='rgba(255,206,120,.85)';
+  ctx.fillRect(cx0,cy-cw*0.42,cx1-cx0,cw*0.84);
+  ctx.fillStyle='rgba(90,30,24,.9)';
+  ctx.fillRect(cx0+(cx1-cx0)*0.46,cy-cw*0.42,Math.max(1,(cx1-cx0)*0.08),cw*0.84);
+  /* chimney + smoke anchor */
+  var chx=px(0,41), chy=py(41,3.6), chw=Math.max(2,sc(41)*0.34);
+  ctx.fillStyle='rgba(24,18,16,1)';
+  ctx.fillRect(chx-chw*0.5,chy-chw*1.7,chw,chw*1.7);
+  ctx.fillStyle='rgba(72,52,44,1)';
+  ctx.fillRect(chx-chw*0.66,chy-chw*1.9,chw*1.32,chw*0.26);
+  /* rear lamps facing the camera */
+  var ty=py(34,1.6), tr=Math.max(2,sc(34)*0.16);
   for(var k=-1;k<=1;k+=2){
-    var tx=px(k*0.9,22);
+    var tx=px(k*0.85,34);
     var tg=ctx.createRadialGradient(tx,ty,0,tx,ty,tr*6);
     tg.addColorStop(0,'rgba(255,80,60,.95)'); tg.addColorStop(1,'rgba(255,60,40,0)');
     ctx.fillStyle=tg; ctx.beginPath(); ctx.arc(tx,ty,tr*6,0,6.284); ctx.fill();
@@ -1322,17 +1334,40 @@ function hud(){
   if(mc){
     var g2=mc.getContext('2d'), mw=mc.width, mh=mc.height;
     g2.clearRect(0,0,mw,mh);
-    g2.strokeStyle='rgba(120,180,255,.35)'; g2.lineWidth=2;
-    g2.beginPath(); g2.moveTo(mw*0.5,mh*0.14); g2.lineTo(mw*0.5,mh*0.86); g2.stroke();
+    var lx=mw*0.52, y0=mh*0.90, y1=mh*0.10;
+    g2.strokeStyle='rgba(150,190,235,.30)'; g2.lineWidth=Math.max(2,mw*0.030);
+    g2.beginPath(); g2.moveTo(lx,y0); g2.lineTo(lx,y1); g2.stroke();
+    var ty=y0-(y0-y1)*clamp(S.dist/TOTAL,0,1);
+    g2.strokeStyle='rgba(120,200,255,.85)';
+    g2.beginPath(); g2.moveTo(lx,y0); g2.lineTo(lx,ty); g2.stroke();
     for(var si=0;si<STATIONS.length;si++){
-      var yy=mh*(0.86-0.72*(STATIONS[si].km/TOTAL));
-      g2.fillStyle=STATIONS[si].done?'rgba(120,200,255,.9)':'rgba(255,220,150,.9)';
-      g2.beginPath(); g2.arc(mw*0.5,yy,2.6,0,6.284); g2.fill();
+      var yy=y0-(y0-y1)*clamp(STATIONS[si].km/TOTAL,0,1);
+      var nx=lx+mw*0.10;
+      g2.strokeStyle='rgba(150,190,235,.45)'; g2.lineWidth=1;
+      g2.beginPath(); g2.moveTo(lx,yy); g2.lineTo(nx+1,yy); g2.stroke();
+      g2.fillStyle=STATIONS[si].done?'rgba(120,200,255,.95)':'rgba(255,224,160,.95)';
+      g2.beginPath(); g2.arc(nx,yy,Math.max(2,mw*0.030),0,6.284); g2.fill();
+      g2.strokeStyle='rgba(10,14,20,.7)'; g2.lineWidth=1;
+      g2.beginPath(); g2.arc(nx,yy,Math.max(2,mw*0.030),0,6.284); g2.stroke();
     }
-    var ty=mh*(0.86-0.72*clamp(S.dist/TOTAL,0,1));
-    g2.fillStyle='#fff'; g2.beginPath(); g2.arc(mw*0.5,ty,4.2,0,6.284); g2.fill();
-    g2.strokeStyle='rgba(255,255,255,.5)'; g2.lineWidth=1.4;
-    g2.beginPath(); g2.arc(mw*0.5,ty,7,0,6.284); g2.stroke();
+    g2.fillStyle='#ff4a3a';
+    g2.beginPath();
+    g2.moveTo(lx,ty-Math.max(4,mw*0.055));
+    g2.lineTo(lx+Math.max(3,mw*0.042),ty+Math.max(2,mw*0.026));
+    g2.lineTo(lx,ty+Math.max(1,mw*0.010));
+    g2.lineTo(lx-Math.max(3,mw*0.042),ty+Math.max(2,mw*0.026));
+    g2.closePath(); g2.fill();
+    g2.strokeStyle='rgba(255,255,255,.75)'; g2.lineWidth=1; g2.stroke();
+    for(var nj=0;nj<STATIONS.length;nj++){
+      if(!STATIONS[nj].done){
+        var ny=y0-(y0-y1)*clamp(STATIONS[nj].km/TOTAL,0,1);
+        var pr=(Math.sin(Date.now()/320)+1)*0.5;
+        g2.strokeStyle='rgba(255,220,140,'+(0.25+0.45*pr).toFixed(2)+')';
+        g2.lineWidth=1.2;
+        g2.beginPath(); g2.arc(lx+mw*0.10,ny,Math.max(3,mw*0.048)+pr*2,0,6.284); g2.stroke();
+        break;
+      }
+    }
   }
   setTxt('kmh',String(Math.round(S.speed)));
   setTxt('pax',String(S.riders));
