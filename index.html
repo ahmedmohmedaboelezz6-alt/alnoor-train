@@ -902,7 +902,7 @@ function trainScale(d){ return FOC/d * (1 + (d/70)*0.9); }
 
 function drawVehicle(d1, d2, kind, xc){
   xc=xc||0;
-  var boost=1+(d1/26);
+  var boost=1+(d1/44);
   var w=1.5*boost, h=3.3*(1+d1/46), i;
   var near=[px(xc-w,d1),py(d1,0)], nearR=[px(xc+w,d1),py(d1,0)];
   var nearT=[px(xc-w,d1),py(d1,h)], nearTR=[px(xc+w,d1),py(d1,h)];
@@ -973,26 +973,26 @@ function drawVehicle(d1, d2, kind, xc){
 
 function drawTrain(){
   /* far to near: loco, then wagons toward the camera */
-  var locoTop = drawVehicle(58,74,'loco');
+  var locoTop = drawVehicle(56,72,'loco');
   /* headlight on the loco front */
-  var hx=px(0,74), hy=py(74,1.1), hr=Math.max(3,sc(74)*0.35);
+  var hx=px(0,72), hy=py(72,1.1), hr=Math.max(3,sc(72)*0.35);
   var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*7);
   hg.addColorStop(0,'rgba(255,248,214,.95)'); hg.addColorStop(0.2,'rgba(255,226,150,.55)');
   hg.addColorStop(1,'rgba(255,206,120,0)');
   ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*7,0,6.284); ctx.fill();
   /* chimney + smoke anchor on the loco */
-  var chx=px(0,66), chy=py(66,3.5), chw=Math.max(2,sc(66)*0.35);
+  var chx=px(0,64), chy=py(64,3.5), chw=Math.max(2,sc(64)*0.35);
   ctx.fillStyle='rgba(20,16,16,1)';
   ctx.fillRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
   ctx.strokeStyle='rgba(255,190,120,.4)'; ctx.lineWidth=Math.max(0.6,chw*0.18);
   ctx.strokeRect(chx-chw*0.5,chy-chw*1.6,chw,chw*1.6);
-  drawVehicle(42,56,'wagon');
-  drawVehicle(26,40,'wagon');
-  var last=drawVehicle(12,24,'wagon');
+  drawVehicle(42,54,'wagon');
+  drawVehicle(30,42,'wagon');
+  var last=drawVehicle(20,30,'wagon');
   /* tail lamps on the nearest wagon */
-  var tl=px(0,12), ty=py(12,1.5), tr=Math.max(2,sc(12)*0.14);
+  var tl=px(0,20), ty=py(20,1.5), tr=Math.max(2,sc(20)*0.14);
   for(var k=-1;k<=1;k+=2){
-    var tx=px(k*0.9,12);
+    var tx=px(k*0.9,20);
     var tg=ctx.createRadialGradient(tx,ty,0,tx,ty,tr*6);
     tg.addColorStop(0,'rgba(255,80,60,.95)'); tg.addColorStop(1,'rgba(255,60,40,0)');
     ctx.fillStyle=tg; ctx.beginPath(); ctx.arc(tx,ty,tr*6,0,6.284); ctx.fill();
