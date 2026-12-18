@@ -916,17 +916,17 @@ function drawParticles(){
 /* ---------- the train, seen from outside ---------- */
 function trainScale(d){ return FOC/d * (1 + (d/70)*0.9); }
 
-function drawVehicle(d1, d2, kind, xc){
-  xc=xc||0;
+function drawVehicle(d1, d2, kind, xc, scl){
+  xc=xc||0; scl=scl||1;
   var boost=1+(d1/70);
-  var w=1.5*boost, h=3.3*(1+d1/46)*(kind==='loco'?1.22:1), i;
+  var w=1.5*boost*scl, h=3.3*(1+d1/46)*(kind==='loco'?1.22:1)*scl, i;
   var near=[px(xc-w,d1),py(d1,0)], nearR=[px(xc+w,d1),py(d1,0)];
   var nearT=[px(xc-w,d1),py(d1,h)], nearTR=[px(xc+w,d1),py(d1,h)];
   var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
   var farT=[px(xc-w,d2),py(d2,h)], farTR=[px(xc+w,d2),py(d2,h)];
-  var bodyTop = kind==='loco' ? 'rgba(178,44,38,1)' : 'rgba(122,32,30,1)';
-  var bodySide= kind==='loco' ? 'rgba(150,38,34,1)' : 'rgba(238,230,210,1)';
-  var bodyRear= kind==='loco' ? 'rgba(190,52,44,1)' : 'rgba(184,48,40,1)';
+  var bodyTop = kind==='loco' ? 'rgba(206,46,36,1)' : 'rgba(122,32,30,1)';
+  var bodySide= kind==='loco' ? 'rgba(186,42,34,1)' : 'rgba(238,230,210,1)';
+  var bodyRear= kind==='loco' ? 'rgba(224,64,48,1)' : 'rgba(184,48,40,1)';
   /* right side */
   ctx.beginPath();
   ctx.moveTo(nearR[0],nearR[1]); ctx.lineTo(farR[0],farR[1]);
@@ -989,13 +989,13 @@ function drawVehicle(d1, d2, kind, xc){
 
 function drawTrain(){
   /* far to near: loco, then wagons toward the camera */
-  var locoTop = drawVehicle(62,76,'loco');
+  var locoTop = drawVehicle(62,76,'loco',0,1.20);
   /* headlight on the loco front */
   var hx=px(0,76), hy=py(76,1.4), hr=Math.max(3,sc(76)*0.35);
-  var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*7);
-  hg.addColorStop(0,'rgba(255,248,214,.95)'); hg.addColorStop(0.2,'rgba(255,226,150,.55)');
+  var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*5);
+  hg.addColorStop(0,'rgba(255,248,214,.95)'); hg.addColorStop(0.18,'rgba(255,226,150,.45)');
   hg.addColorStop(1,'rgba(255,206,120,0)');
-  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*7,0,6.284); ctx.fill();
+  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*5,0,6.284); ctx.fill();
   /* chimney + smoke anchor on the loco */
   var chx=px(0,68), chy=py(68,4.4), chw=Math.max(2,sc(68)*0.35);
   ctx.fillStyle='rgba(20,16,16,1)';
@@ -1297,9 +1297,9 @@ function frame(ts){
   ctx.save();
   if(S.shake>0) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake);
   drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawCatenary(); drawCrossings();
-  if(DAY){ drawProps(); drawOthers(); drawOverpass(); drawLocoNose(); }
-  else { drawHeadlightBeam(); drawProps(); drawOthers(); drawTrain(); }
-  drawPuffs(); drawParticles();
+  if(DAY){ drawProps(); drawOthers(); drawOverpass(); drawLocoNose(); drawPuffs(); }
+  else { drawHeadlightBeam(); drawProps(); drawOthers(); drawPuffs(); drawTrain(); }
+  drawParticles();
   ctx.restore();
   hud();
   requestAnimationFrame(frame);
