@@ -268,6 +268,7 @@ var S={
   t:0, shake:0, boardT:0, boardSt:null, warnT:0, muted:false, missed:0
 };
 var props=[], obstacles=[], particles=[], puffs=[], nextPropKm=0, nextObKm=0.30, propSeed=1;
+var others=[{km:0.55,xc:-9.5,v:-16},{km:0.95,xc:4.8,v:26}];
 
 function zoneOf(km){
   if(km<62) return 0;      // Cairo outskirts / desert edge
@@ -282,12 +283,13 @@ function ensureProps(){
     for(var i=0;i<n;i++){
       var r1=hash(s*1.7+i*5.1), r2=hash(s*9.3+i*2.7), r3=hash(s*4.4+i*7.7);
       var side = r1<0.5 ? -1 : 1;
-      var lat = side*(6.5 + r2*r2*30);
+      var lat = side*(DAY?(5.6+r2*13):(6.5 + r2*r2*30));
       var type;
       if(z===3){ type = side<0 ? (r3<0.55?'boat':'palm') : (r3<0.5?'palm':(r3<0.8?'house':'palm')); }
       else if(z===2){ type = (r3<0.34?'palm':(r3<0.62?'house':(r3<0.82?'pole':'build'))); }
       else if(z===1){ type = (r3<0.52?'palm':(r3<0.76?'house':(r3<0.9?'pole':'bush'))); }
       else { type = (r3<0.34?'palm':(r3<0.6?'house':(r3<0.8?'bush':'pole'))); }
+      if(DAY && r3>0.30 && r3<0.78) type='house';
       if(side>0 && r2<0.22) type='pole';
       props.push({km:km+r3*0.014, x:lat, type:type, h:0.75+hash(s*6.1+i)*0.6, s:s*11+i});
     }
@@ -396,6 +398,11 @@ function update(dt){
         else { o.cleared=true; o.offT=0; S.safe++; S.score+=20; toast('عدّت بسلام','+٢٠',1200); }
       }
     }
+    for(var oi=0;oi<others.length;oi++){
+      var ot=others[oi]; ot.km += ot.v*dt/1000;
+      if(ot.v<0 && ot.km < S.dist-0.9) { ot.km = S.dist+1.1; }
+      if(ot.v>0 && ot.km > S.dist+1.3) { ot.km = S.dist-0.9; }
+    }
     var cutO=S.dist-0.05;
     while(obstacles.length && obstacles[0].km<cutO) obstacles.shift();
 
@@ -457,6 +464,7 @@ function reset(){
   S.mode='play'; S.dist=0; S.speed=0; S.brake=false; S.throttle=false; S.score=0; S.hearts=3; S.riders=0;
   S.safe=0; S.shake=0; S.boardT=0; S.boardSt=null; S.missed=0; S.t=0; S.toastUntil=0;
   props=[]; obstacles=[]; particles=[]; puffs=[]; nextPropKm=0; nextObKm=0.30; propSeed=1;
+  others=[{km:0.55,xc:-9.5,v:-16},{km:0.95,xc:4.8,v:26}];
   for(var i=0;i<STATIONS.length;i++){ STATIONS[i].done=(STATIONS[i].km===0); STATIONS[i].missed=false; STATIONS[i].boarded=false; STATIONS[i].riders=0; }
   updateHearts();
   document.getElementById('score').textContent='0';
@@ -577,7 +585,7 @@ function drawYardTrack(xc, dim){
     var y0=py(d), y1=py(d+0.24);
     var xl=px(xc-1.25,d), xr=px(xc+1.25,d);
     var xl2=px(xc-1.25,d+0.24), xr2=px(xc+1.25,d+0.24);
-    ctx.fillStyle=(dim?'rgba(40,40,44,':'rgba(58,50,42,')+(0.25+0.5*a).toFixed(3)+')';
+    ctx.fillStyle=(DAY?'rgba(74,58,44,':(dim?'rgba(40,40,44,':'rgba(58,50,42,'))+(0.30+0.55*a).toFixed(3)+')';
     ctx.beginPath(); ctx.moveTo(xl,y0); ctx.lineTo(xr,y0); ctx.lineTo(xr2,y1); ctx.lineTo(xl2,y1); ctx.closePath(); ctx.fill();
   }
 }
@@ -589,7 +597,8 @@ function drawTrack(){
   ctx.lineTo(px(3.0,700),py(700)); ctx.lineTo(px(3.6,1.2),py(1.2));
   ctx.closePath();
   var bg=ctx.createLinearGradient(0,HZ,0,H);
-  bg.addColorStop(0,'#2a2a30'); bg.addColorStop(0.4,'#1b1b20'); bg.addColorStop(1,'#111114');
+  if(DAY){ bg.addColorStop(0,'#b9a687'); bg.addColorStop(0.4,'#8a7a62'); bg.addColorStop(1,'#544a3c'); }
+  else { bg.addColorStop(0,'#2a2a30'); bg.addColorStop(0.4,'#1b1b20'); bg.addColorStop(1,'#111114'); }
   ctx.fillStyle=bg; ctx.fill();
   /* neighbouring yard tracks */
   drawYardTrack(-9.5,true); drawYardTrack(-4.6,true); drawYardTrack(4.8,true); drawYardTrack(9.6,true);
@@ -860,13 +869,14 @@ function drawParticles(){
 /* ---------- the train, seen from outside ---------- */
 function trainScale(d){ return FOC/d * (1 + (d/70)*0.9); }
 
-function drawVehicle(d1, d2, kind){
+function drawVehicle(d1, d2, kind, xc){
+  xc=xc||0;
   var boost=1+(d1/26);
   var w=1.5*boost, h=3.3*(1+d1/46), i;
-  var near=[px(-w,d1),py(d1,0)], nearR=[px(w,d1),py(d1,0)];
-  var nearT=[px(-w,d1),py(d1,h)], nearTR=[px(w,d1),py(d1,h)];
-  var farL=[px(-w,d2),py(d2,0)], farR=[px(w,d2),py(d2,0)];
-  var farT=[px(-w,d2),py(d2,h)], farTR=[px(w,d2),py(d2,h)];
+  var near=[px(xc-w,d1),py(d1,0)], nearR=[px(xc+w,d1),py(d1,0)];
+  var nearT=[px(xc-w,d1),py(d1,h)], nearTR=[px(xc+w,d1),py(d1,h)];
+  var farL=[px(xc-w,d2),py(d2,0)], farR=[px(xc+w,d2),py(d2,0)];
+  var farT=[px(xc-w,d2),py(d2,h)], farTR=[px(xc+w,d2),py(d2,h)];
   var bodyTop = kind==='loco' ? 'rgba(150,42,40,1)' : 'rgba(52,40,36,1)';
   var bodySide= kind==='loco' ? 'rgba(96,26,26,1)' : 'rgba(30,24,22,1)';
   var bodyRear= kind==='loco' ? 'rgba(176,52,46,1)' : 'rgba(60,46,40,1)';
@@ -891,7 +901,7 @@ function drawVehicle(d1, d2, kind){
     var t0=0.12+i*0.22, t1=t0+0.13;
     var dd0=d1+(d2-d1)*t0, dd1=d1+(d2-d1)*t1;
     var y0=py(dd0,h*0.62), y1=py(dd0,h*0.86), y2=py(dd1,h*0.86), y3=py(dd1,h*0.62);
-    var xa=px(w+0.01,dd0), xb=px(w+0.01,dd1);
+    var xa=px(xc+w+0.01,dd0), xb=px(xc+w+0.01,dd1);
     ctx.beginPath(); ctx.moveTo(xa,y0); ctx.lineTo(xb,y1); ctx.lineTo(xb,y2); ctx.lineTo(xa,y3); ctx.closePath();
     ctx.fillStyle=(hash(d1*3.1+i)>0.35)?'rgba(255,206,140,.82)':'rgba(40,40,46,.9)';
     ctx.fill();
@@ -902,7 +912,7 @@ function drawVehicle(d1, d2, kind){
   ctx.beginPath(); ctx.moveTo(nearTR[0],nearTR[1]); ctx.lineTo(farTR[0],farTR[1]); ctx.stroke();
   /* wheels */
   for(i=0;i<2;i++){
-    var dw=d1+(d2-d1)*(0.22+i*0.5), wx=px(w,dw), wy=py(dw,0.45), wr=Math.max(1.5,sc(dw)*0.45);
+    var dw=d1+(d2-d1)*(0.22+i*0.5), wx=px(xc+w,dw), wy=py(dw,0.45), wr=Math.max(1.5,sc(dw)*0.45);
     ctx.fillStyle='rgba(6,6,8,1)';
     ctx.beginPath(); ctx.arc(wx,wy,wr,0,6.284); ctx.fill();
     ctx.strokeStyle='rgba(255,200,140,.22)'; ctx.lineWidth=Math.max(0.6,wr*0.12);
@@ -1007,6 +1017,96 @@ function drawLocoNose(){
   ctx.beginPath(); ctx.arc(cx+bw*0.42,base-bh*0.24,Math.max(4,H*0.013),0,6.284); ctx.fill();
 }
 
+
+/* ---------- other trains on the yard ---------- */
+function drawOthers(){
+  for(var i=0;i<others.length;i++){
+    var o=others[i], base=(o.km-S.dist)*1000;
+    if(base<-60||base>420) continue;
+    var dir=o.v>0?-1:1;
+    var d1=Math.max(3,base), d2=Math.max(9,base+16*dir), d3=Math.max(20,base+34*dir);
+    drawVehicle(d1, Math.min(d2,d1+14), 'wagon', o.xc);
+    drawVehicle(Math.min(d2,d1+15), Math.min(d3,d1+30), 'loco', o.xc);
+    /* headlight */
+    var hx=px(o.xc, Math.min(d3,d1+30)), hy=py(Math.min(d3,d1+30),1.1), hr=Math.max(2,sc(Math.min(d3,d1+30))*0.4);
+    var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*6);
+    hg.addColorStop(0,'rgba(255,248,214,.9)'); hg.addColorStop(1,'rgba(255,220,150,0)');
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr*6,0,6.284); ctx.fill();
+  }
+}
+
+/* ---------- level crossing ---------- */
+function drawCrossings(){
+  var k0=Math.floor(S.dist/0.4);
+  for(var k=0;k<3;k++){
+    var ck=(k0+k)*0.4;
+    if(ck<1) continue;
+    var d=(ck-S.dist)*1000;
+    if(d<-40||d>340) continue;
+    var dd=Math.max(1.2,d);
+    /* road across the rails */
+    ctx.beginPath();
+    ctx.moveTo(px(-26,dd),py(dd,0)); ctx.lineTo(px(26,dd),py(dd,0));
+    ctx.lineTo(px(26,dd+7),py(dd+7,0)); ctx.lineTo(px(-26,dd+7),py(dd+7,0));
+    ctx.closePath();
+    ctx.fillStyle=DAY?'rgba(58,52,46,.92)':'rgba(20,20,24,.95)'; ctx.fill();
+    /* white stop line */
+    ctx.beginPath();
+    ctx.moveTo(px(4.2,dd+1),py(dd+1,0.01)); ctx.lineTo(px(4.2,dd+5),py(dd+5,0.01));
+    ctx.lineTo(px(9.5,dd+5),py(dd+5,0.01)); ctx.lineTo(px(9.5,dd+1),py(dd+1,0.01)); ctx.closePath();
+    ctx.fillStyle='rgba(240,236,222,.5)'; ctx.fill();
+    /* keeper hut */
+    var hx=px(11.5,dd+2), hy=py(dd+2,0), hs=sc(dd+2);
+    if(hs>0.8){
+      ctx.fillStyle=DAY?'#d8cbb0':'rgba(24,26,32,.98)';
+      ctx.fillRect(hx-hs*1.4,hy-hs*2.6,hs*2.8,hs*2.6);
+      ctx.fillStyle=DAY?'#8a5a44':'rgba(14,16,20,.98)';
+      ctx.fillRect(hx-hs*1.7,hy-hs*3.0,hs*3.4,hs*0.5);
+      ctx.fillStyle=DAY?'rgba(60,80,96,.9)':'rgba(255,206,140,.7)';
+      ctx.fillRect(hx-hs*0.5,hy-hs*1.9,hs*1.0,hs*0.9);
+      /* keeper */
+      ctx.fillStyle=DAY?'#1d2a3a':'rgba(10,12,16,.98)';
+      ctx.fillRect(hx-hs*0.22,hy-hs*0.95,hs*0.44,hs*0.95);
+      ctx.beginPath(); ctx.arc(hx,hy-hs*1.08,hs*0.24,0,6.284); ctx.fill();
+    }
+    /* barriers: down when the train is close */
+    var close=Math.abs(d)<170;
+    for(var sgn=-1;sgn<=1;sgn+=2){
+      var bx=px(sgn*4.6,dd+1), by=py(dd+1,0), bs=sc(dd+1);
+      ctx.fillStyle='rgba(230,230,230,.9)';
+      ctx.fillRect(bx-bs*0.10,by-bs*2.0,bs*0.20,bs*2.0);
+      ctx.save();
+      ctx.translate(bx,by-bs*1.9);
+      ctx.rotate(close?Math.PI*0.02:-Math.PI*0.42*sgn);
+      var bl=bs*3.4;
+      ctx.fillStyle='#c8342a'; ctx.fillRect(sgn>0?-bl:0,-bs*0.11,bl,bs*0.22);
+      ctx.fillStyle='#f2f2f2';
+      for(var q=0;q<3;q++) ctx.fillRect((sgn>0?-bl:0)+q*bl*0.34+bl*0.10,-bs*0.11,bl*0.12,bs*0.22);
+      ctx.restore();
+      if(close){
+        var lg2=ctx.createRadialGradient(bx,by-bs*1.9,0,bx,by-bs*1.9,bs*1.4);
+        lg2.addColorStop(0,'rgba(255,70,60,'+(0.35+0.35*Math.sin(S.t*6))+')'); lg2.addColorStop(1,'rgba(255,70,60,0)');
+        ctx.fillStyle=lg2; ctx.beginPath(); ctx.arc(bx,by-bs*1.9,bs*1.4,0,6.284); ctx.fill();
+      }
+    }
+    /* queued cars + tuk-tuk */
+    if(close){
+      for(var c=0;c<3;c++){
+        var cx2=px(9+c*3.4,dd+2.5), cy2=py(dd+2.5,0), cs=sc(dd+2.5);
+        if(cs<0.7) break;
+        ctx.fillStyle=DAY?(c===1?'#c8b24a':'#8a3a3a'):'rgba(28,30,38,.98)';
+        ctx.fillRect(cx2-cs*0.9,cy2-cs*1.1,cs*1.8,cs*1.1);
+        ctx.fillStyle='rgba(30,34,42,.95)';
+        ctx.fillRect(cx2-cs*0.6,cy2-cs*1.0,cs*1.2,cs*0.45);
+        ctx.fillStyle='rgba(8,8,10,.95)';
+        ctx.beginPath(); ctx.arc(cx2-cs*0.6,cy2,cs*0.24,0,6.284); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx2+cs*0.6,cy2,cs*0.24,0,6.284); ctx.fill();
+        if(!DAY){ ctx.fillStyle='rgba(255,236,180,.9)'; ctx.beginPath(); ctx.arc(cx2-cs*0.7,cy2-cs*0.6,cs*0.16,0,6.284); ctx.fill(); }
+      }
+    }
+  }
+}
+
 /* ---------- frame ---------- */
 var last=0;
 function frame(ts){
@@ -1018,9 +1118,9 @@ function frame(ts){
 
   ctx.save();
   if(S.shake>0) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake);
-  drawSky(); drawFarSkyline(); drawGround(); drawTrack();
-  if(DAY){ drawProps(); drawLocoNose(); }
-  else { drawHeadlightBeam(); drawProps(); drawTrain(); }
+  drawSky(); drawFarSkyline(); drawGround(); drawTrack(); drawCrossings();
+  if(DAY){ drawProps(); drawOthers(); drawLocoNose(); }
+  else { drawHeadlightBeam(); drawProps(); drawOthers(); drawTrain(); }
   drawPuffs(); drawParticles();
   ctx.restore();
   hud();
