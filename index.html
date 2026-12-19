@@ -1021,7 +1021,7 @@ function drawVehicle(d1, d2, kind, xc, scl){
   if(kind==='loco'){
     var by0=py(d1,h*0.18), by1=py(d1,h*0.42), by2=py(d2,h*0.42), by3=py(d2,h*0.18);
     ctx.beginPath(); ctx.moveTo(nearR[0],by0); ctx.lineTo(farR[0],by1); ctx.lineTo(farR[0],by2); ctx.lineTo(nearR[0],by3); ctx.closePath();
-    ctx.fillStyle='rgba(206,206,204,.92)'; ctx.fill();
+    ctx.fillStyle='rgba(198,198,196,.62)'; ctx.fill();
   } else {
     var r0=py(d1,h*0.50), r1=py(d1,h*0.72), r2=py(d2,h*0.72), r3=py(d2,h*0.50);
     ctx.beginPath(); ctx.moveTo(nearR[0],r0); ctx.lineTo(farR[0],r1); ctx.lineTo(farR[0],r2); ctx.lineTo(nearR[0],r3); ctx.closePath();
@@ -1088,8 +1088,8 @@ function drawVehicle(d1, d2, kind, xc, scl){
   ctx.beginPath(); ctx.moveTo(nearTR[0],nearTR[1]); ctx.lineTo(farTR[0],farTR[1]); ctx.stroke();
   /* wheels */
   for(i=0;i<2;i++){
-    var dw=d1+(d2-d1)*(0.22+i*0.5), wx=px(xc+w,dw), wy=py(dw,0.45), wr=Math.max(1.5,sc(dw)*0.45);
-    ctx.fillStyle='rgba(6,6,8,1)';
+    var dw=d1+(d2-d1)*(0.22+i*0.5), wx=px(xc+w*0.92,dw), wy=py(dw,0.30), wr=Math.max(1.4,sc(dw)*0.30);
+    ctx.fillStyle='rgba(28,28,32,1)';
     ctx.beginPath(); ctx.arc(wx,wy,wr,0,6.284); ctx.fill();
     ctx.strokeStyle='rgba(255,200,140,.22)'; ctx.lineWidth=Math.max(0.6,wr*0.12);
     ctx.beginPath(); ctx.arc(wx,wy,wr*0.92,Math.PI*1.05,Math.PI*1.9); ctx.stroke();
