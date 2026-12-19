@@ -1146,114 +1146,190 @@ function drawTownDay(){
 
 function drawLocoNose(){
   var cx=W*0.5;
-  var sillY=H*0.895, noseTopY=H*0.525, noseBotY=H*0.632;
-  var halfNear=W*0.62, halfFar=W*0.210;
+  var sillY=H*0.895, hoodFarY=H*0.662, faceTopY=H*0.525, faceBotY=H*0.632;
+  var halfNear=W*0.62, halfFar=W*0.212;
   var cream='#f3eddd';
-  function ex(sgn,t){ return cx+sgn*(halfNear+(halfFar-halfNear)*t); }
-  function ey(t){ return sillY+(noseTopY-sillY)*t; }
-  function ehw(t){ return halfNear+(halfFar-halfNear)*t; }
+  function hwAt(t){ return halfNear+(halfFar-halfNear)*t; }
+  function ex(sgn,t){ return cx+sgn*hwAt(t); }
+  function ey(t){ return sillY+(hoodFarY-sillY)*t; }
 
-  /* ---------- front bogie: wheels just visible where the body meets the rails ---------- */
-  ctx.fillStyle='rgba(16,12,11,.92)';
+  /* ---------- soft shadow the body throws on the ballast ---------- */
+  ctx.fillStyle='rgba(20,16,12,.18)';
   ctx.beginPath();
-  ctx.moveTo(cx-halfFar*1.30,noseBotY-H*0.004); ctx.lineTo(cx+halfFar*1.30,noseBotY-H*0.004);
-  ctx.lineTo(cx+halfFar*1.16,noseBotY+H*0.030); ctx.lineTo(cx-halfFar*1.16,noseBotY+H*0.030);
+  ctx.moveTo(cx-halfNear*1.02,sillY-H*0.02);
+  ctx.lineTo(cx-halfFar*1.12,hoodFarY-H*0.01);
+  ctx.lineTo(cx-halfFar*1.30,hoodFarY+H*0.012);
+  ctx.lineTo(cx-halfNear*1.05,sillY+H*0.02);
   ctx.closePath(); ctx.fill();
-  var wR=W*0.055, wY=noseBotY+H*0.012;
-  for(var wq=-1;wq<=1;wq+=2){
-    var wx=cx+wq*halfFar*0.56;
-    var wg=ctx.createRadialGradient(wx-wR*0.35,wY-wR*0.35,wR*0.08,wx,wY,wR);
-    wg.addColorStop(0,'#7a7a7a'); wg.addColorStop(0.5,'#3c3c3c'); wg.addColorStop(1,'#141414');
-    ctx.fillStyle=wg; ctx.beginPath(); ctx.arc(wx,wY,wR,0,6.284); ctx.fill();
-    ctx.strokeStyle='rgba(205,205,205,.30)'; ctx.lineWidth=Math.max(1,W*0.0028);
-    ctx.beginPath(); ctx.arc(wx,wY,wR*0.90,0,6.284); ctx.stroke();
-    ctx.fillStyle='#9a9a9a'; ctx.beginPath(); ctx.arc(wx,wY,wR*0.20,0,6.284); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx+halfNear*1.02,sillY-H*0.02);
+  ctx.lineTo(cx+halfFar*1.12,hoodFarY-H*0.01);
+  ctx.lineTo(cx+halfFar*1.30,hoodFarY+H*0.012);
+  ctx.lineTo(cx+halfNear*1.05,sillY+H*0.02);
+  ctx.closePath(); ctx.fill();
+
+  /* ---------- hood side faces give the body thickness ---------- */
+  for(var sg=-1;sg<=1;sg+=2){
+    var sgGrad=ctx.createLinearGradient(0,hoodFarY,0,sillY);
+    sgGrad.addColorStop(0,'#6a1d18'); sgGrad.addColorStop(1,'#4a1310');
+    ctx.beginPath();
+    ctx.moveTo(ex(sg,0),ey(0));
+    ctx.lineTo(ex(sg,1),ey(1));
+    ctx.lineTo(ex(sg,1)+sg*W*0.012,ey(1)+H*0.016);
+    ctx.lineTo(ex(sg,0)+sg*W*0.034,ey(0)+H*0.040);
+    ctx.closePath();
+    ctx.fillStyle=sgGrad; ctx.fill();
   }
-  /* rail head glinting under the frame */
-  ctx.strokeStyle='rgba(196,196,190,.45)'; ctx.lineWidth=Math.max(1.4,W*0.004);
-  ctx.beginPath(); ctx.moveTo(cx-halfFar*1.5,noseBotY+H*0.034); ctx.lineTo(cx+halfFar*1.5,noseBotY+H*0.034); ctx.stroke();
+
+  /* ---------- front face of the nose ---------- */
+  var rg=ctx.createLinearGradient(0,faceTopY,0,faceBotY);
+  rg.addColorStop(0,'#cb5342'); rg.addColorStop(0.5,'#a8382e'); rg.addColorStop(1,'#7a241e');
+  ctx.beginPath();
+  ctx.moveTo(cx-halfFar*0.94,faceTopY+W*0.014);
+  ctx.quadraticCurveTo(cx-halfFar*0.94,faceTopY,cx-halfFar*0.86,faceTopY);
+  ctx.lineTo(cx+halfFar*0.86,faceTopY);
+  ctx.quadraticCurveTo(cx+halfFar*0.94,faceTopY,cx+halfFar*0.94,faceTopY+W*0.014);
+  ctx.lineTo(cx+halfFar*1.02,faceBotY);
+  ctx.lineTo(cx-halfFar*1.02,faceBotY);
+  ctx.closePath();
+  ctx.fillStyle=rg; ctx.fill();
+  ctx.strokeStyle='rgba(255,206,178,.35)'; ctx.lineWidth=Math.max(1.4,W*0.004);
+  ctx.beginPath();
+  ctx.moveTo(cx-halfFar*0.86,faceTopY+1); ctx.lineTo(cx+halfFar*0.86,faceTopY+1); ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx-halfFar*1.02,faceBotY); ctx.lineTo(cx-halfFar*0.99,faceBotY-H*0.017);
+  ctx.lineTo(cx+halfFar*0.99,faceBotY-H*0.017); ctx.lineTo(cx+halfFar*1.02,faceBotY);
+  ctx.closePath(); ctx.clip();
+  ctx.fillStyle=cream; ctx.fillRect(cx-halfFar*1.1,faceBotY-H*0.017,halfFar*2.2,H*0.017);
+  ctx.fillStyle='rgba(24,10,8,.25)'; ctx.fillRect(cx-halfFar*1.1,faceBotY-H*0.020,halfFar*2.2,H*0.004);
+  ctx.restore();
+
+  var mkR=Math.max(2,W*0.010);
+  ctx.fillStyle='#57130f'; ctx.beginPath(); ctx.arc(cx,faceTopY+H*0.013,mkR*1.5,0,6.284); ctx.fill();
+  ctx.fillStyle='#ff6a52'; ctx.beginPath(); ctx.arc(cx,faceTopY+H*0.013,mkR,0,6.284); ctx.fill();
+  for(var hq=-1;hq<=1;hq+=2){
+    var hx=cx+hq*halfFar*0.56, hy=faceTopY+H*0.042, hr=Math.max(3,W*0.025);
+    ctx.fillStyle='#3a1512'; ctx.beginPath(); ctx.arc(hx,hy,hr*1.40,0,6.284); ctx.fill();
+    ctx.strokeStyle='rgba(240,236,226,.55)'; ctx.lineWidth=Math.max(1,W*0.003);
+    ctx.beginPath(); ctx.arc(hx,hy,hr*1.40,0,6.284); ctx.stroke();
+    var lg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*3.2);
+    lg.addColorStop(0,'rgba(255,252,228,.98)'); lg.addColorStop(0.30,'rgba(255,232,168,.58)');
+    lg.addColorStop(1,'rgba(255,208,120,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(hx,hy,hr*3.2,0,6.284); ctx.fill();
+    ctx.fillStyle='#fffdf0'; ctx.beginPath(); ctx.arc(hx,hy,hr*0.78,0,6.284); ctx.fill();
+  }
+  var pw=W*0.175, ph=H*0.021, py0=faceTopY+H*0.066;
+  ctx.fillStyle='#e8e2d0'; ctx.fillRect(cx-pw*0.5,py0,pw,ph);
+  ctx.strokeStyle='rgba(30,20,16,.55)'; ctx.lineWidth=Math.max(1,W*0.0022);
+  ctx.strokeRect(cx-pw*0.5,py0,pw,ph);
+  ctx.fillStyle='#241614';
+  ctx.font='700 '+Math.round(W*0.019)+'px system-ui,Arial,sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('2140',cx,py0+ph*0.56);
+  ctx.textAlign='start'; ctx.textBaseline='alphabetic';
+
+  /* ---------- pilot beam, coupler and leading wheels ---------- */
+  var pbTop=faceBotY-H*0.002, pbBot=hoodFarY-H*0.004;
+  ctx.fillStyle='#2a2622';
+  ctx.beginPath();
+  ctx.moveTo(cx-halfFar*1.02,pbTop); ctx.lineTo(cx+halfFar*1.02,pbTop);
+  ctx.lineTo(cx+halfFar*1.06,pbBot); ctx.lineTo(cx-halfFar*1.06,pbBot);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(210,200,180,.20)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(cx-halfFar*1.02,pbTop+1); ctx.lineTo(cx+halfFar*1.02,pbTop+1); ctx.stroke();
+  ctx.fillStyle='#191614';
+  ctx.fillRect(cx-W*0.020,pbTop+H*0.002,W*0.040,pbBot-pbTop);
+  var wR=Math.max(5,H*0.019), wY=pbBot-H*0.002;
+  for(var wq=-1;wq<=1;wq+=2){
+    var wx=cx+wq*halfFar*0.58;
+    var wg=ctx.createRadialGradient(wx-wR*0.35,wY-wR*0.35,wR*0.08,wx,wY,wR);
+    wg.addColorStop(0,'#8a8a8a'); wg.addColorStop(0.55,'#3e3e3e'); wg.addColorStop(1,'#141414');
+    ctx.fillStyle=wg; ctx.beginPath(); ctx.arc(wx,wY,wR,0,6.284); ctx.fill();
+    ctx.strokeStyle='rgba(215,215,210,.35)'; ctx.lineWidth=Math.max(1,W*0.0026);
+    ctx.beginPath(); ctx.arc(wx,wY,wR*0.88,0,6.284); ctx.stroke();
+    ctx.fillStyle='#a0a0a0'; ctx.beginPath(); ctx.arc(wx,wY,wR*0.18,0,6.284); ctx.fill();
+  }
+  ctx.strokeStyle='rgba(206,206,198,.5)'; ctx.lineWidth=Math.max(1.4,W*0.0042);
+  ctx.beginPath(); ctx.moveTo(cx-halfFar*1.5,pbBot+H*0.004); ctx.lineTo(cx+halfFar*1.5,pbBot+H*0.004); ctx.stroke();
 
   /* ---------- hood top surface ---------- */
-  var g=ctx.createLinearGradient(0,sillY,0,noseTopY);
-  g.addColorStop(0,'#8d2a24'); g.addColorStop(0.55,'#b23c33'); g.addColorStop(1,'#c44a3c');
+  var g=ctx.createLinearGradient(0,sillY,0,hoodFarY);
+  g.addColorStop(0,'#8a2822'); g.addColorStop(0.55,'#b23c33'); g.addColorStop(1,'#c8503f');
   ctx.beginPath();
-  ctx.moveTo(cx-halfNear,sillY); ctx.lineTo(cx-halfFar,noseTopY);
-  ctx.lineTo(cx+halfFar,noseTopY); ctx.lineTo(cx+halfNear,sillY); ctx.closePath();
+  ctx.moveTo(cx-halfNear,sillY+W*0.012);
+  ctx.quadraticCurveTo(cx,sillY-W*0.016,cx+halfNear,sillY+W*0.012);
+  ctx.lineTo(cx+halfFar,hoodFarY);
+  ctx.lineTo(cx-halfFar,hoodFarY);
+  ctx.closePath();
   ctx.fillStyle=g; ctx.fill();
-  /* two crown planes: left in shade, right catching the light */
+  ctx.save();
   ctx.beginPath();
-  ctx.moveTo(cx,sillY); ctx.lineTo(cx,noseTopY); ctx.lineTo(cx-halfFar,noseTopY); ctx.lineTo(cx-halfNear,sillY);
-  ctx.closePath(); ctx.fillStyle='rgba(28,8,7,.16)'; ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(cx,sillY); ctx.lineTo(cx,noseTopY); ctx.lineTo(cx+halfFar,noseTopY); ctx.lineTo(cx+halfNear,sillY);
-  ctx.closePath(); ctx.fillStyle='rgba(255,190,160,.07)'; ctx.fill();
-  /* crown highlight */
-  ctx.strokeStyle='rgba(255,206,176,.28)'; ctx.lineWidth=Math.max(1.5,W*0.005);
-  ctx.beginPath(); ctx.moveTo(cx,sillY); ctx.lineTo(cx,noseTopY); ctx.stroke();
-
-  /* ---------- riveted panel seams ---------- */
-  var seams=[0.10,0.22,0.34,0.46,0.58,0.70,0.81,0.92];
+  ctx.moveTo(cx-halfNear,sillY+W*0.012);
+  ctx.quadraticCurveTo(cx,sillY-W*0.016,cx+halfNear,sillY+W*0.012);
+  ctx.lineTo(cx+halfFar,hoodFarY); ctx.lineTo(cx-halfFar,hoodFarY);
+  ctx.closePath(); ctx.clip();
+  ctx.fillStyle='rgba(26,8,7,.15)';
+  ctx.beginPath(); ctx.moveTo(cx,sillY-H*0.012); ctx.lineTo(cx,hoodFarY); ctx.lineTo(cx-halfNear,hoodFarY); ctx.lineTo(cx-halfNear,sillY); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,192,164,.08)';
+  ctx.beginPath(); ctx.moveTo(cx,sillY-H*0.012); ctx.lineTo(cx,hoodFarY); ctx.lineTo(cx+halfNear,hoodFarY); ctx.lineTo(cx+halfNear,sillY); ctx.closePath(); ctx.fill();
+  var seams=[0.08,0.19,0.30,0.41,0.52,0.63,0.74,0.85,0.95];
   for(var si=0;si<seams.length;si++){
-    var t=seams[si], sy=ey(t), hw=ehw(t);
-    ctx.strokeStyle='rgba(52,12,10,.42)'; ctx.lineWidth=Math.max(1,W*0.0032);
-    ctx.beginPath(); ctx.moveTo(cx-hw,sy); ctx.lineTo(cx+hw,sy); ctx.stroke();
-    ctx.strokeStyle='rgba(255,196,168,.16)'; ctx.lineWidth=Math.max(0.8,W*0.0018);
-    ctx.beginPath(); ctx.moveTo(cx-hw,sy+1.4); ctx.lineTo(cx+hw,sy+1.4); ctx.stroke();
-    /* rivets along the seam */
-    var n=Math.max(6,Math.round(hw/(W*0.030)));
+    var t=seams[si], sy=ey(t), hw=hwAt(t);
+    ctx.strokeStyle='rgba(52,12,10,.40)'; ctx.lineWidth=Math.max(1,W*0.0030);
+    ctx.beginPath(); ctx.moveTo(cx-hw,sy); ctx.quadraticCurveTo(cx,sy+H*0.020,cx+hw,sy); ctx.stroke();
+    ctx.strokeStyle='rgba(255,196,168,.15)'; ctx.lineWidth=Math.max(0.8,W*0.0017);
+    ctx.beginPath(); ctx.moveTo(cx-hw,sy+1.5); ctx.quadraticCurveTo(cx,sy+H*0.020+1.5,cx+hw,sy+1.5); ctx.stroke();
+    var n=Math.max(5,Math.round(hw/(W*0.034)));
     for(var ri=1;ri<n;ri++){
-      var rx=cx-hw+(2*hw)*(ri/n);
-      ctx.fillStyle='rgba(255,214,190,.13)';
-      ctx.beginPath(); ctx.arc(rx,sy-1,Math.max(0.7,W*0.0022),0,6.284); ctx.fill();
+      var u=ri/n, rx=cx-hw+2*hw*u;
+      var ry=sy+4*u*(1-u)*H*0.020;
+      ctx.fillStyle='rgba(255,214,190,.12)';
+      ctx.beginPath(); ctx.arc(rx,ry-1.5,Math.max(0.7,W*0.0022),0,6.284); ctx.fill();
     }
   }
-  /* lengthwise oil and dust streaks */
-  for(var di=0;di<5;di++){
-    var off=(di/4-0.5)*1.5, wSt=W*0.012*(0.5+hash(di*3.7));
+  for(var di=0;di<6;di++){
+    var off=(di/5-0.5)*1.6, wSt=W*0.010*(0.5+hash(di*3.7));
     ctx.beginPath();
-    ctx.moveTo(cx+off*halfNear*0.55,sillY);
-    ctx.lineTo(cx+off*halfFar*0.55,noseTopY);
-    ctx.lineTo(cx+off*halfFar*0.55+wSt*0.5,noseTopY);
-    ctx.lineTo(cx+off*halfNear*0.55+wSt,sillY);
+    ctx.moveTo(cx+off*halfNear*0.5,sillY);
+    ctx.lineTo(cx+off*halfFar*0.5,hoodFarY);
+    ctx.lineTo(cx+off*halfFar*0.5+wSt*0.6,hoodFarY);
+    ctx.lineTo(cx+off*halfNear*0.5+wSt,sillY);
     ctx.closePath();
     ctx.fillStyle='rgba(30,10,8,'+(0.05+0.05*hash(di*5.1)).toFixed(3)+')'; ctx.fill();
   }
-  /* soot and grime near the near edge */
-  var dg=ctx.createLinearGradient(0,sillY,0,sillY-H*0.13);
-  dg.addColorStop(0,'rgba(18,8,6,.42)'); dg.addColorStop(1,'rgba(18,8,6,0)');
-  ctx.beginPath();
-  ctx.moveTo(cx-halfNear,sillY); ctx.lineTo(cx-halfNear*0.62,sillY-H*0.13);
-  ctx.lineTo(cx+halfNear*0.62,sillY-H*0.13); ctx.lineTo(cx+halfNear,sillY); ctx.closePath();
-  ctx.fillStyle=dg; ctx.fill();
+  var dg=ctx.createLinearGradient(0,sillY,0,sillY-H*0.15);
+  dg.addColorStop(0,'rgba(16,7,6,.45)'); dg.addColorStop(1,'rgba(16,7,6,0)');
+  ctx.fillStyle=dg;
+  ctx.fillRect(cx-halfNear,sillY-H*0.15,halfNear*2,H*0.15);
+  ctx.restore();
 
-  /* ---------- cream stripe along each side ---------- */
+  /* ---------- cream stripes, handrails ---------- */
   for(var sgn=-1;sgn<=1;sgn+=2){
     ctx.beginPath();
     ctx.moveTo(ex(sgn,0),ey(0));
     ctx.lineTo(ex(sgn,1),ey(1));
-    ctx.lineTo(cx+(ex(sgn,1)-cx)*0.84,ey(1));
-    ctx.lineTo(cx+(ex(sgn,0)-cx)*0.84,ey(0));
+    ctx.lineTo(cx+(ex(sgn,1)-cx)*0.83,ey(1));
+    ctx.lineTo(cx+(ex(sgn,0)-cx)*0.83,ey(0));
     ctx.closePath();
     ctx.fillStyle=cream; ctx.fill();
-    /* thin shadow under the stripe */
-    ctx.strokeStyle='rgba(40,10,8,.30)'; ctx.lineWidth=Math.max(1,W*0.0025);
+    ctx.strokeStyle='rgba(40,10,8,.32)'; ctx.lineWidth=Math.max(1,W*0.0024);
     ctx.beginPath();
-    ctx.moveTo(cx+(ex(sgn,0)-cx)*0.84,ey(0));
-    ctx.lineTo(cx+(ex(sgn,1)-cx)*0.84,ey(1)); ctx.stroke();
-    /* handrail just outboard of the stripe */
-    ctx.strokeStyle='rgba(246,242,230,.85)'; ctx.lineWidth=Math.max(1.4,W*0.0042);
+    ctx.moveTo(cx+(ex(sgn,0)-cx)*0.83,ey(0));
+    ctx.lineTo(cx+(ex(sgn,1)-cx)*0.83,ey(1)); ctx.stroke();
+    ctx.strokeStyle='rgba(248,244,232,.88)'; ctx.lineWidth=Math.max(1.4,W*0.0042);
     ctx.beginPath();
-    ctx.moveTo(cx+(ex(sgn,0)-cx)*0.965,ey(0)-H*0.004);
-    ctx.lineTo(cx+(ex(sgn,1)-cx)*0.965,ey(1)-H*0.002); ctx.stroke();
+    ctx.moveTo(cx+(ex(sgn,0)-cx)*0.955,ey(0)-H*0.005);
+    ctx.lineTo(cx+(ex(sgn,1)-cx)*0.955,ey(1)-H*0.002); ctx.stroke();
     for(var st=0;st<4;st++){
-      var t2=0.12+st*0.24, hx2=cx+(ex(sgn,t2)-cx)*0.965, hy2=ey(t2)-H*0.002;
-      ctx.strokeStyle='rgba(246,242,230,.7)'; ctx.lineWidth=Math.max(1,W*0.0032);
-      ctx.beginPath(); ctx.moveTo(hx2,hy2); ctx.lineTo(hx2,hy2+H*0.011); ctx.stroke();
+      var t2=0.14+st*0.24, hx2=cx+(ex(sgn,t2)-cx)*0.955, hy2=ey(t2)-H*0.002;
+      ctx.strokeStyle='rgba(248,244,232,.72)'; ctx.lineWidth=Math.max(1,W*0.0032);
+      ctx.beginPath(); ctx.moveTo(hx2,hy2); ctx.lineTo(hx2,hy2+H*0.013); ctx.stroke();
     }
   }
 
   /* ---------- exhaust stack ---------- */
-  var stT=0.20, sy2=ey(stT), sw=ehw(stT)*0.17;
+  var stT=0.17, sy2=ey(stT), sw=hwAt(stT)*0.17;
   var sg2=ctx.createLinearGradient(cx-sw,0,cx+sw,0);
   sg2.addColorStop(0,'#1c1412'); sg2.addColorStop(0.4,'#4a3530'); sg2.addColorStop(1,'#180f0e');
   ctx.fillStyle=sg2;
@@ -1266,94 +1342,34 @@ function drawLocoNose(){
   ctx.beginPath(); ctx.ellipse(cx,sy2-H*0.052,sw*0.60,sw*0.20,0,0,6.284); ctx.fill();
   S.smokeX=cx; S.smokeY=sy2-H*0.072;
 
-  /* ---------- front face ---------- */
-  var ffTop=noseTopY, ffBot=noseBotY;
-  var rg=ctx.createLinearGradient(0,ffTop,0,ffBot);
-  rg.addColorStop(0,'#c9503f'); rg.addColorStop(0.45,'#a8382e'); rg.addColorStop(1,'#7d2620');
-  ctx.beginPath();
-  ctx.moveTo(cx-halfFar,ffTop+W*0.014);
-  ctx.quadraticCurveTo(cx-halfFar,ffTop,cx-halfFar+W*0.022,ffTop);
-  ctx.lineTo(cx+halfFar-W*0.022,ffTop);
-  ctx.quadraticCurveTo(cx+halfFar,ffTop,cx+halfFar,ffTop+W*0.014);
-  ctx.lineTo(cx+halfFar*1.02,ffBot);
-  ctx.lineTo(cx-halfFar*1.02,ffBot);
-  ctx.closePath();
-  ctx.fillStyle=rg; ctx.fill();
-  /* cream band across the bottom of the nose */
-  ctx.save(); ctx.clip();
-  ctx.fillStyle=cream;
-  ctx.fillRect(cx-halfFar*1.1,ffBot-H*0.016,halfFar*2.2,H*0.016);
-  ctx.fillStyle='rgba(24,10,8,.22)';
-  ctx.fillRect(cx-halfFar*1.1,ffBot-H*0.019,halfFar*2.2,H*0.004);
-  ctx.restore();
-
-  /* marker light */
-  var mkR=Math.max(2,W*0.011);
-  ctx.fillStyle='#5c1410'; ctx.beginPath(); ctx.arc(cx,ffTop+H*0.014,mkR*1.5,0,6.284); ctx.fill();
-  ctx.fillStyle='#ff6a52'; ctx.beginPath(); ctx.arc(cx,ffTop+H*0.014,mkR,0,6.284); ctx.fill();
-
-  /* two headlights */
-  for(var hq=-1;hq<=1;hq+=2){
-    var hx=cx+hq*halfFar*0.60, hy=ffTop+H*0.045, hr=Math.max(3,W*0.026);
-    ctx.fillStyle='#3a1512'; ctx.beginPath(); ctx.arc(hx,hy,hr*1.42,0,6.284); ctx.fill();
-    ctx.strokeStyle='rgba(240,236,226,.55)'; ctx.lineWidth=Math.max(1,W*0.003);
-    ctx.beginPath(); ctx.arc(hx,hy,hr*1.42,0,6.284); ctx.stroke();
-    var lg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr*3.4);
-    lg.addColorStop(0,'rgba(255,252,228,.98)'); lg.addColorStop(0.30,'rgba(255,232,168,.60)');
-    lg.addColorStop(1,'rgba(255,208,120,0)');
-    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(hx,hy,hr*3.4,0,6.284); ctx.fill();
-    ctx.fillStyle='#fffdf0'; ctx.beginPath(); ctx.arc(hx,hy,hr*0.80,0,6.284); ctx.fill();
-  }
-
-  /* number plate */
-  var pw=W*0.185, ph=H*0.024, py0=ffTop+H*0.072;
-  ctx.fillStyle='#e8e2d0';
-  ctx.fillRect(cx-pw*0.5,py0,pw,ph);
-  ctx.strokeStyle='rgba(30,20,16,.55)'; ctx.lineWidth=Math.max(1,W*0.0022);
-  ctx.strokeRect(cx-pw*0.5,py0,pw,ph);
-  ctx.fillStyle='#241614';
-  ctx.font='700 '+Math.round(W*0.020)+'px system-ui,Arial,sans-serif';
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('2140',cx,py0+ph*0.55);
-  ctx.textAlign='start'; ctx.textBaseline='alphabetic';
-
-  /* radiator grille below the plate */
-  for(var gi=0;gi<3;gi++){
-    ctx.fillStyle='rgba(30,12,10,'+(0.30+gi*0.08).toFixed(2)+')';
-    ctx.fillRect(cx-halfFar*0.52,ffTop+H*0.086+gi*H*0.004,halfFar*1.04,H*0.0022);
-  }
-
-  /* ---------- windscreen frame and interior ---------- */
-  var frameW=W*0.048, topRail=H*0.112;
+  /* ---------- windscreen frame, wipers, dash ---------- */
+  var frameW=W*0.046, topRail=H*0.110;
   var pg=ctx.createLinearGradient(0,0,frameW,0);
-  pg.addColorStop(0,'rgba(14,10,9,.98)'); pg.addColorStop(1,'rgba(52,38,32,.96)');
+  pg.addColorStop(0,'rgba(14,10,9,.98)'); pg.addColorStop(1,'rgba(54,40,34,.96)');
   ctx.fillStyle=pg; ctx.fillRect(0,topRail,frameW,sillY-topRail);
   var pg2=ctx.createLinearGradient(W-frameW,0,W,0);
-  pg2.addColorStop(0,'rgba(52,38,32,.96)'); pg2.addColorStop(1,'rgba(14,10,9,.98)');
+  pg2.addColorStop(0,'rgba(54,40,34,.96)'); pg2.addColorStop(1,'rgba(14,10,9,.98)');
   ctx.fillStyle=pg2; ctx.fillRect(W-frameW,topRail,frameW,sillY-topRail);
-  ctx.strokeStyle='rgba(226,214,192,.26)'; ctx.lineWidth=1;
+  ctx.strokeStyle='rgba(228,216,194,.28)'; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(frameW,topRail); ctx.lineTo(frameW,sillY); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(W-frameW,topRail); ctx.lineTo(W-frameW,sillY); ctx.stroke();
-  /* header rail + sun visor */
-  var trg=ctx.createLinearGradient(0,H*0.075,0,topRail+H*0.022);
-  trg.addColorStop(0,'#0d0908'); trg.addColorStop(0.7,'#241a16'); trg.addColorStop(1,'#3a2a24');
-  ctx.fillStyle=trg; ctx.fillRect(0,H*0.075,W,topRail+H*0.022-H*0.075);
-  ctx.fillStyle='rgba(228,214,190,.22)';
-  ctx.fillRect(0,topRail+H*0.020,W,Math.max(1,W*0.0035));
+  var trg=ctx.createLinearGradient(0,H*0.072,0,topRail+H*0.024);
+  trg.addColorStop(0,'#0d0908'); trg.addColorStop(0.65,'#251b17'); trg.addColorStop(1,'#3c2c25');
+  ctx.fillStyle=trg; ctx.fillRect(0,H*0.072,W,topRail+H*0.024-H*0.072);
+  ctx.fillStyle='rgba(230,216,192,.24)';
+  ctx.fillRect(0,topRail+H*0.022,W,Math.max(1,W*0.0035));
 
-  /* wipers resting on the glass */
   for(var wq2=-1;wq2<=1;wq2+=2){
-    var hubX=cx+wq2*W*0.30, hubY=sillY-H*0.010;
-    var tipX=cx+wq2*W*0.045, tipY=sillY-H*0.078;
-    ctx.strokeStyle='rgba(16,13,11,.92)'; ctx.lineWidth=Math.max(2.4,W*0.008); ctx.lineCap='round';
+    var hubX=cx+wq2*W*0.255, hubY=sillY-H*0.006;
+    var tipX=cx+wq2*W*0.055, tipY=sillY-H*0.052;
+    ctx.strokeStyle='rgba(10,8,7,.85)'; ctx.lineWidth=Math.max(3.4,W*0.011); ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(hubX,hubY); ctx.lineTo(tipX,tipY); ctx.stroke();
-    ctx.strokeStyle='rgba(58,52,46,.95)'; ctx.lineWidth=Math.max(1,W*0.0035);
+    ctx.strokeStyle='rgba(74,66,58,.95)'; ctx.lineWidth=Math.max(1.6,W*0.005); ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(hubX,hubY); ctx.lineTo(tipX,tipY); ctx.stroke();
-    ctx.fillStyle='#151110'; ctx.beginPath(); ctx.arc(hubX,hubY,Math.max(2,W*0.007),0,6.284); ctx.fill();
+    ctx.fillStyle='#141010'; ctx.beginPath(); ctx.arc(hubX,hubY,Math.max(2.4,W*0.009),0,6.284); ctx.fill();
     ctx.lineCap='butt';
   }
 
-  /* dashboard / interior below the sill */
   var dg2=ctx.createLinearGradient(0,sillY,0,H);
   dg2.addColorStop(0,'#2b1f1c'); dg2.addColorStop(0.25,'#1d1513'); dg2.addColorStop(1,'#0e0b0a');
   ctx.fillStyle=dg2; ctx.fillRect(0,sillY,W,H-sillY);
