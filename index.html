@@ -1283,13 +1283,13 @@ function drawLocoNose(){
   ctx.moveTo(cx-pTopW,pbTop); ctx.lineTo(cx+pTopW,pbTop);
   ctx.lineTo(cx+pBotW,pbBot); ctx.lineTo(cx-pBotW,pbBot);
   ctx.closePath(); ctx.clip();
-  var zig=W*0.020, zy0=pbTop+H*0.004, zy1=pbBot-H*0.003;
-  ctx.strokeStyle='rgba(238,232,216,.70)'; ctx.lineWidth=Math.max(1.5,W*0.0045);
-  ctx.beginPath();
-  for(var zx=-pTopW;zx<pTopW;zx+=zig*2){
-    ctx.moveTo(cx+zx,zy0); ctx.lineTo(cx+zx+zig,(zy0+zy1)*0.5); ctx.lineTo(cx+zx+zig*2,zy0);
+  /* louvred grille and a cream lip on the pilot */
+  for(var gq=0;gq<3;gq++){
+    ctx.fillStyle='rgba(206,200,188,'+(0.16+gq*0.05).toFixed(2)+')';
+    ctx.fillRect(cx-pTopW*0.90,pbTop+H*0.009+gq*H*0.0075,pTopW*1.80,H*0.0042);
   }
-  ctx.stroke();
+  ctx.fillStyle='rgba(238,232,216,.80)';
+  ctx.fillRect(cx-pTopW,pbTop+H*0.002,pTopW*2,H*0.0038);
   ctx.restore();
   /* leading wheels */
   var wR=Math.max(4,(pbBot-pbTop)*0.46), wY=pbBot-H*0.002;
