@@ -1018,7 +1018,8 @@ function drawVehicle(d1, d2, kind, xc, scl){
   ctx.moveTo(near[0],near[1]); ctx.lineTo(nearR[0],nearR[1]);
   ctx.lineTo(nearTR[0],nearTR[1]); ctx.lineTo(nearT[0],nearT[1]); ctx.closePath();
   ctx.fillStyle=bodyRear; ctx.fill();
-  if(kind==='loco'){
+  var flankW=Math.abs(farR[0]-nearR[0]);
+  if(kind==='loco' && flankW>14){
     var by0=py(d1,h*0.18), by1=py(d1,h*0.42), by2=py(d2,h*0.42), by3=py(d2,h*0.18);
     ctx.beginPath(); ctx.moveTo(nearR[0],by0); ctx.lineTo(farR[0],by1); ctx.lineTo(farR[0],by2); ctx.lineTo(nearR[0],by3); ctx.closePath();
     ctx.fillStyle='rgba(198,198,196,.62)'; ctx.fill();
@@ -1045,10 +1046,11 @@ function drawVehicle(d1, d2, kind, xc, scl){
       ctx.beginPath(); ctx.moveTo(xse,py(dse,h*0.12)); ctx.lineTo(xse,py(dse,h*0.03)); ctx.stroke();
     }
     /* handrail along the flank */
+    if(flankW>14){
     ctx.strokeStyle='rgba(244,240,230,.7)'; ctx.lineWidth=Math.max(0.9,sc(d1)*0.045);
     ctx.beginPath();
     ctx.moveTo(px(xc+w+0.03,d1),py(d1,h*0.34));
-    ctx.lineTo(px(xc+w+0.03,d2),py(d2,h*0.34)); ctx.stroke();
+    ctx.lineTo(px(xc+w+0.03,d2),py(d2,h*0.34)); ctx.stroke(); }
     /* roof fans and hatches */
     ctx.fillStyle='rgba(46,42,42,1)';
     for(i=0;i<2;i++){
@@ -1086,8 +1088,19 @@ function drawVehicle(d1, d2, kind, xc, scl){
   ctx.strokeStyle='rgba(255,190,120,.30)'; ctx.lineWidth=Math.max(0.7,sc(d1)*0.05);
   ctx.beginPath(); ctx.moveTo(nearT[0],nearT[1]); ctx.lineTo(nearTR[0],nearTR[1]); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(nearTR[0],nearTR[1]); ctx.lineTo(farTR[0],farTR[1]); ctx.stroke();
+  /* buffer beam, coupler and buffers on the rear face of the engine */
+  if(kind==='loco'){
+    var fw=nearR[0]-near[0], fh=nearTR[1]-near[1];
+    ctx.fillStyle='rgba(52,48,46,1)';
+    ctx.fillRect(near[0]+fw*0.06,near[1]-fh*0.16,fw*0.88,Math.max(2,fh*0.14));
+    ctx.fillStyle='rgba(24,22,22,1)';
+    ctx.fillRect(near[0]+fw*0.44,near[1]-fh*0.30,fw*0.12,Math.max(2,fh*0.20));
+    ctx.fillStyle='rgba(96,90,86,1)';
+    ctx.fillRect(near[0]+fw*0.16,near[1]-fh*0.22,fw*0.10,Math.max(1.5,fh*0.10));
+    ctx.fillRect(near[0]+fw*0.74,near[1]-fh*0.22,fw*0.10,Math.max(1.5,fh*0.10));
+  }
   /* wheels */
-  for(i=0;i<2;i++){
+  if(kind!=='loco' || flankW>14) for(i=0;i<2;i++){
     var dw=d1+(d2-d1)*(0.22+i*0.5), wx=px(xc+w*0.92,dw), wy=py(dw,0.30), wr=Math.max(1.4,sc(dw)*0.30);
     ctx.fillStyle='rgba(28,28,32,1)';
     ctx.beginPath(); ctx.arc(wx,wy,wr,0,6.284); ctx.fill();
