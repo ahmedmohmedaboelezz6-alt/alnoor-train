@@ -1036,6 +1036,40 @@ function drawVehicle(d1, d2, kind, xc, scl){
     ctx.strokeStyle='rgba(150,38,34,.9)'; ctx.lineWidth=Math.max(0.5,br*0.18);
     ctx.beginPath(); ctx.arc(bd,bdy,br*0.78,0,6.284); ctx.stroke();
   }
+  if(kind==='loco'){
+    /* panel seams down the flank */
+    ctx.strokeStyle='rgba(70,16,13,.5)'; ctx.lineWidth=Math.max(0.7,sc(d1)*0.035);
+    for(i=1;i<=3;i++){
+      var tt=i/4, dse=d1+(d2-d1)*tt;
+      var xse=px(xc+w+0.004,dse);
+      ctx.beginPath(); ctx.moveTo(xse,py(dse,h*0.12)); ctx.lineTo(xse,py(dse,h*0.03)); ctx.stroke();
+    }
+    /* handrail along the flank */
+    ctx.strokeStyle='rgba(244,240,230,.7)'; ctx.lineWidth=Math.max(0.9,sc(d1)*0.045);
+    ctx.beginPath();
+    ctx.moveTo(px(xc+w+0.03,d1),py(d1,h*0.34));
+    ctx.lineTo(px(xc+w+0.03,d2),py(d2,h*0.34)); ctx.stroke();
+    /* roof fans and hatches */
+    ctx.fillStyle='rgba(46,42,42,1)';
+    for(i=0;i<2;i++){
+      var rd0=d1+(d2-d1)*(0.24+i*0.30), rd1=rd0+(d2-d1)*0.16;
+      ctx.beginPath();
+      ctx.moveTo(px(xc-w*0.42,rd0),py(rd0,h));
+      ctx.lineTo(px(xc+w*0.42,rd0),py(rd0,h));
+      ctx.lineTo(px(xc+w*0.42,rd1),py(rd1,h));
+      ctx.lineTo(px(xc-w*0.42,rd1),py(rd1,h));
+      ctx.closePath(); ctx.fill();
+    }
+    /* number plate on the rear face */
+    var plw=Math.abs(nearR[0]-near[0])*0.42, plh=Math.max(2,Math.abs(nearTR[1]-near[1])*0.13);
+    var plx=near[0]+Math.abs(nearR[0]-near[0])*0.29, ply=near[1]-Math.abs(nearTR[1]-near[1])*0.30;
+    ctx.fillStyle='rgba(232,226,208,.95)'; ctx.fillRect(plx,ply,plw,plh);
+    ctx.fillStyle='rgba(36,22,20,.9)';
+    ctx.fillRect(plx+plw*0.16,ply+plh*0.34,plw*0.68,Math.max(0.8,plh*0.24));
+    /* rear cab window */
+    ctx.fillStyle='rgba(255,206,120,.55)';
+    ctx.fillRect(near[0]+Math.abs(nearR[0]-near[0])*0.34,near[1]-Math.abs(nearTR[1]-near[1])*0.78,Math.abs(nearR[0]-near[0])*0.32,Math.max(1,Math.abs(nearTR[1]-near[1])*0.16));
+  }
   /* windows on the side */
   var steps=4;
   for(i=0;i<steps;i++){
@@ -1201,16 +1235,19 @@ function drawLocoNose(){
   ctx.closePath(); ctx.fillStyle=rg; ctx.fill();
   /* cream band across the bottom of the nose */
   ctx.save(); ctx.clip();
-  ctx.fillStyle=cream; ctx.fillRect(cx-fBot-2,faceBotY-H*0.014,fBot*2+4,H*0.014);
+  ctx.fillStyle=cream; ctx.fillRect(cx-fBot-2,faceBotY-H*0.011,fBot*2+4,H*0.011);
   ctx.fillStyle='rgba(24,10,8,.25)'; ctx.fillRect(cx-fBot-2,faceBotY-H*0.017,fBot*2+4,H*0.003);
   ctx.restore();
 
   /* marker light, headlights */
-  var mkR=Math.max(1.8,W*0.009);
-  ctx.fillStyle='#57130f'; ctx.beginPath(); ctx.arc(cx,faceTopY+H*0.011,mkR*1.6,0,6.284); ctx.fill();
-  ctx.fillStyle='#ff6a52'; ctx.beginPath(); ctx.arc(cx,faceTopY+H*0.011,mkR,0,6.284); ctx.fill();
+  var mkR=Math.max(1.6,W*0.008);
+  for(var mq=-1;mq<=1;mq+=2){
+    var mx=cx+mq*fTop*0.74, my=faceTopY+H*0.012;
+    ctx.fillStyle='#57130f'; ctx.beginPath(); ctx.arc(mx,my,mkR*1.6,0,6.284); ctx.fill();
+    ctx.fillStyle='#ff6a52'; ctx.beginPath(); ctx.arc(mx,my,mkR,0,6.284); ctx.fill();
+  }
   for(var hq=-1;hq<=1;hq+=2){
-    var hx=cx+hq*halfFar*0.46, hy=faceTopY+H*0.030, hr=Math.max(2.6,W*0.017);
+    var hx=cx+hq*halfFar*0.56, hy=faceTopY+H*0.034, hr=Math.max(2.4,W*0.015);
     ctx.fillStyle='#33120f'; ctx.beginPath(); ctx.arc(hx,hy,hr*1.42,0,6.284); ctx.fill();
     ctx.strokeStyle='rgba(240,236,226,.5)'; ctx.lineWidth=Math.max(1,W*0.0026);
     ctx.beginPath(); ctx.arc(hx,hy,hr*1.42,0,6.284); ctx.stroke();
@@ -1246,14 +1283,13 @@ function drawLocoNose(){
   ctx.moveTo(cx-pTopW,pbTop); ctx.lineTo(cx+pTopW,pbTop);
   ctx.lineTo(cx+pBotW,pbBot); ctx.lineTo(cx-pBotW,pbBot);
   ctx.closePath(); ctx.clip();
-  for(var ch=0;ch<5;ch++){
-    var chx=cx-pTopW+(ch+0.5)*(pTopW*2/5);
-    ctx.fillStyle='rgba(238,232,216,.72)';
-    ctx.beginPath();
-    ctx.moveTo(chx-W*0.010,pbTop); ctx.lineTo(chx+W*0.003,pbTop);
-    ctx.lineTo(chx+W*0.013,pbBot); ctx.lineTo(chx,pbBot);
-    ctx.closePath(); ctx.fill();
+  var zig=W*0.020, zy0=pbTop+H*0.004, zy1=pbBot-H*0.003;
+  ctx.strokeStyle='rgba(238,232,216,.70)'; ctx.lineWidth=Math.max(1.5,W*0.0045);
+  ctx.beginPath();
+  for(var zx=-pTopW;zx<pTopW;zx+=zig*2){
+    ctx.moveTo(cx+zx,zy0); ctx.lineTo(cx+zx+zig,(zy0+zy1)*0.5); ctx.lineTo(cx+zx+zig*2,zy0);
   }
+  ctx.stroke();
   ctx.restore();
   /* leading wheels */
   var wR=Math.max(4,(pbBot-pbTop)*0.46), wY=pbBot-H*0.002;
